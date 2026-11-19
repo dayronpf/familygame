@@ -3,6 +3,8 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Grabar un cuento con la voz de la familia (solo se pide al tocar «Grabar»; los audios no salen del teléfono) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Grabar es opcional: los teléfonos y tablets sin micrófono siguen pudiendo instalar la app -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <!-- Cuento con la pantalla bloqueada (StoryAudioService): servicio de medios en primer plano, su notificación
          (Android 13+) y un bloqueo parcial de CPU mientras suena. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
