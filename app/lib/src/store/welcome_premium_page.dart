@@ -135,7 +135,7 @@ class _WelcomePremiumPageState extends State<WelcomePremiumPage>
                               ),
                               child: Text(
                                 'Tu prueba gratis termina el ${shortDate(until)}. Te avisamos 2 días antes. '
-                                'Puedes verlo o cancelarlo cuando quieras en «Mi plan».',
+                                'Puedes verla en «Mi plan» y cancelarla cuando quieras en $storeName.',
                                 textAlign: TextAlign.center,
                                 style: text.bodyMedium,
                               ),

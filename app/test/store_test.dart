@@ -393,8 +393,9 @@ void main() {
       expect(find.textContaining('Te avisamos 2 días antes'), findsNothing,
           reason: 'la prueba de mentira no se renueva sola');
       expect(find.byKey(const Key('my-plan-subscribe')), findsNothing);
-      expect(find.byKey(const Key('settings-manage-plan')), findsOneWidget);
-      expect(find.byKey(const Key('my-plan-restore')), findsOneWidget);
+      // Cambiar, cancelar y restaurar se hacen en la tienda (y restaurar, en la oferta): no en «Mi plan»
+      expect(find.byKey(const Key('settings-manage-plan')), findsNothing);
+      expect(find.byKey(const Key('my-plan-restore')), findsNothing);
       await tester.tap(find.byKey(const Key('my-plan-redeem')));
       await _frames(tester);
       expect(purchases.redeemed, isTrue);

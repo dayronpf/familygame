@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../brand.dart';
 import '../ui/night_background.dart';
@@ -9,8 +8,8 @@ import 'paywall_page.dart';
 import 'purchases.dart';
 
 /// «Mi plan»: separado de los ajustes, para encontrarlo sin buscar. Dice con claridad qué tiene la familia (prueba
-/// gratis, suscripción, código o solo los gratis), hasta cuándo y si se renueva; y desde aquí se suscribe, cambia o
-/// cancela en la tienda, restaura y canjea un código.
+/// gratis, suscripción, código o solo los gratis), hasta cuándo y si se renueva; desde aquí se suscribe y se canjea
+/// un código. Cambiar o cancelar se hace en la tienda (decidido el 19-nov-2026); restaurar queda en la oferta.
 class MyPlanPage extends StatefulWidget {
   const MyPlanPage({super.key});
 
@@ -56,7 +55,7 @@ String shortDate(DateTime d) {
         detail: until == null
             ? 'Todos los cuentos.'
             : e.autoRenewing
-                ? 'Termina el ${shortDate(until)}. Si no la cancelas antes, empieza la suscripción. Te avisamos 2 días antes.'
+                ? 'Termina el ${shortDate(until)}. Si no la cancelas antes en $storeName, empieza la suscripción. Te avisamos 2 días antes.'
                 : 'Termina el ${shortDate(until)} y no se cobrará: ya la cancelaste.',
         active: true,
       );
@@ -114,15 +113,22 @@ class _MyPlanPageState extends State<MyPlanPage> {
     if (!mounted) return;
     messenger.showSnackBar(SnackBar(
         content: Text(handled
-            ? 'Cuando termines de canjear el código en la tienda, vuelve y toca «Restaurar compras».'
+            ? 'Cuando termines de canjear el código en la tienda, vuelve a $appName: se abre solo.'
             : 'Los códigos se canjean en la tienda de tu teléfono.')));
+    // Al volver de la tienda se buscan las compras (el código canjeado), sin botón de restaurar
+    if (handled) {
+      late final AppLifecycleListener listener;
+      listener = AppLifecycleListener(onResume: () {
+        listener.dispose();
+        _purchases?.restore();
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final access = AccessScope.of(context);
-    final e = access.entitlement;
     final s = planSummary(access);
     final busy = switch (_purchases?.state) {
       PurchaseState.buying ||
@@ -131,7 +137,6 @@ class _MyPlanPageState extends State<MyPlanPage> {
         true,
       _ => false,
     };
-    final fromStore = e.source == 'google' || e.source == 'apple';
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mi plan'),
@@ -168,24 +173,6 @@ class _MyPlanPageState extends State<MyPlanPage> {
                 ),
                 const SizedBox(height: 16),
               ],
-              // Cancelar tiene que ser tan fácil como suscribirse: lleva directo a la página de la tienda
-              if (fromStore)
-                _Action(
-                  key: const Key('settings-manage-plan'),
-                  icon: Icons.open_in_new,
-                  title: 'Cambiar o cancelar mi plan',
-                  subtitle: 'Se hace en $storeName ($storeCancelPath).',
-                  onTap: () => launchUrl(manageSubscriptionUrl(),
-                      mode: LaunchMode.externalApplication),
-                ),
-              _Action(
-                key: const Key('my-plan-restore'),
-                icon: Icons.restore,
-                title: 'Restaurar compras',
-                subtitle:
-                    '¿Ya pagaste en otro teléfono con la misma cuenta? Tócalo y se abre aquí también.',
-                onTap: busy ? null : () => _purchases?.restore(),
-              ),
               _Action(
                 key: const Key('my-plan-redeem'),
                 icon: Icons.redeem,

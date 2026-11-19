@@ -1,7 +1,7 @@
 name: caldero_app
 description: "Cuentos originales con enseñanza, narrados y animados."
 publish_to: 'none'
-version: 1.1.0+35
+version: 1.1.0+36
 
 environment:
   sdk: ^3.5.0
