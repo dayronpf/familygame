@@ -49,9 +49,11 @@ class AssetSfx implements Sfx {
       );
       await p.setReleaseMode(ReleaseMode.stop);
       await p.setVolume((volume * _level).clamp(0.0, 1.0));
-      final done = p.onPlayerComplete.first;
+      final done = p.onPlayerComplete.first.then((_) {}, onError: (_) {});
       await p.play(AssetSource('audio/sfx/$id.ogg'));
-      await done.timeout(const Duration(seconds: 2), onTimeout: () {});
+      // Sin `.timeout(onTimeout: () {})`: en el teléfono fallaba por el tipo del callback y cortaba el efecto al empezar
+      await Future.any<void>(
+          [done, Future<void>.delayed(const Duration(seconds: 2))]);
     } catch (e) {
       debugPrint('Sin efecto de sonido «$id»: $e');
     } finally {

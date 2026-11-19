@@ -31,9 +31,13 @@ class AssetSplashSound implements SplashSound {
               .build());
       await p.setReleaseMode(ReleaseMode.release);
       await p.setVolume(volume);
-      unawaited(p.onPlayerComplete.first
-          .timeout(const Duration(seconds: 8), onTimeout: () {})
-          .whenComplete(p.dispose));
+      // Se suelta al terminar (o a los 8 s). Ojo: `.timeout(onTimeout: () {})` sobre este stream fallaba en el
+      // teléfono por el tipo del callback, y ese error soltaba el reproductor antes de sonar: la bienvenida quedaba
+      // muda. Con `Future.any` no hay callback tipado.
+      unawaited(Future.any<void>([
+        p.onPlayerComplete.first.then((_) {}, onError: (_) {}),
+        Future<void>.delayed(const Duration(seconds: 8)),
+      ]).whenComplete(() => p.dispose().catchError((_) {})));
       await p.play(AssetSource('audio/splash.m4a'));
     } catch (e) {
       debugPrint('Sin sonido de bienvenida: $e');
@@ -545,7 +549,11 @@ class StorybookPainter extends CustomPainter {
     canvas.translate(cx - w * 0.15 * (1 - open), bookY);
     final sc = 0.4 + 0.6 * pop;
     canvas.scale(sc, sc);
-    _book(canvas, w, open, show);
+    // Aparece entero en una capa (si cada pieza fuera transparente, la página se vería a través de la tapa)
+    canvas.saveLayer(
+        null, Paint()..color = Colors.white.withValues(alpha: show));
+    _book(canvas, w, open, 1);
+    canvas.restore();
     canvas.restore();
   }
 
@@ -600,48 +608,118 @@ class StorybookPainter extends CustomPainter {
     );
   }
 
-  /// El libro abierto, dibujado con el lomo en (0, 0). [open] 0 = cerrado (se ve la tapa), 1 = abierto.
+  /// El libro, dibujado con el lomo en (0, 0). Como uno de verdad: la tapa gira sobre el lomo en perspectiva (se
+  /// levanta hacia quien mira, se ve de canto y cae a la izquierda enseñando su cara de dentro) y detrás pasan dos
+  /// hojas, una tras otra. [open] es el giro de la tapa (0 cerrado, 1 abierta).
   void _book(Canvas canvas, double w, double open, double alpha) {
     final pw = w * 0.30; // ancho de cada página
     final ph = w * 0.30; // alto
-    final o = Paint()..color = _coverDark.withValues(alpha: alpha);
-    // Tapa trasera (asoma por debajo de las páginas)
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-          Rect.fromLTRB(
-              -pw * (0.15 + 0.92 * open) - 6, -ph - 4, pw * 1.07 + 6, 8),
-          const Radius.circular(14)),
-      o,
+    final leaf1 = _seg(0.27, 0.47, Curves.easeInOutCubic);
+    final leaf2 = _seg(0.33, 0.53, Curves.easeInOutCubic);
+
+    // Sombra en la mesa: debajo de la mitad derecha cerrado, debajo de las dos abierto
+    canvas.drawOval(
+      Rect.fromCenter(
+          center: Offset(pw * 0.5 * (1 - open), 10),
+          width: pw * (1.3 + 1.1 * open),
+          height: 14),
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.28 * alpha)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
     );
-    // Página derecha (siempre abierta) con renglones
+    // Tapa trasera y el grueso de las hojas (a la derecha)
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTRB(-2, -ph - 6, pw + 7, 8),
+          const Radius.circular(10)),
+      Paint()..color = _coverDark.withValues(alpha: alpha),
+    );
+    canvas.drawRect(Rect.fromLTRB(0, -ph + 3, pw + 3, 4),
+        Paint()..color = _pageShade.withValues(alpha: alpha));
     _pageShape(canvas, pw, ph, 1, alpha);
-    // Página izquierda: se despliega desde el lomo
-    if (open > 0.02) {
-      canvas.save();
-      canvas.scale(-open, 1);
-      _pageShape(canvas, pw, ph, open, alpha);
-      canvas.restore();
+
+    // Lo que gira sobre el lomo: lo que ya cayó a la izquierda se pinta en el orden en que cayó; lo que sigue a la
+    // derecha, de abajo arriba (la tapa encima de todo mientras no se abre).
+    final cover = (
+      a: open * math.pi,
+      front: (Canvas c) => _coverFront(c, pw, ph, alpha),
+      back: (Canvas c) => _coverInside(c, pw, ph, alpha),
+    );
+    final p1 = (
+      a: leaf1 * math.pi,
+      front: (Canvas c) => _pageShape(c, pw, ph, 1, alpha),
+      back: (Canvas c) => _pageShape(c, pw, ph, 1, alpha),
+    );
+    final p2 = (
+      a: leaf2 * math.pi,
+      front: (Canvas c) => _pageShape(c, pw, ph, 1, alpha),
+      back: (Canvas c) => _pageShape(c, pw, ph, 1, alpha),
+    );
+    final landed = [cover, p1, p2].where((l) => l.a > math.pi / 2);
+    final standing = [p2, p1, cover].where((l) => l.a <= math.pi / 2);
+    for (final l in [...landed, ...standing]) {
+      _hinged(canvas, l.a, l.front, l.back, alpha);
     }
-    // Tapa delantera: mientras está cerrado se ve encima; al abrirse se pliega hacia la izquierda
-    final coverW = pw * (1 - open);
-    if (coverW > 1) {
-      final r = RRect.fromRectAndRadius(
-          Rect.fromLTRB(-2, -ph - 2, coverW + 4, 4), const Radius.circular(12));
-      canvas.drawRRect(r, Paint()..color = _cover.withValues(alpha: alpha));
-      if (coverW > pw * 0.5) {
-        _star(canvas, 0, Colors.white,
-            at: Offset(coverW * 0.55, -ph * 0.5),
-            radius: pw * 0.16 * (coverW / pw),
-            alpha: alpha * 0.9);
-      }
-    }
+
     // Lomo
     canvas.drawLine(
-        const Offset(0, 4),
-        Offset(0, -ph),
+        const Offset(0, 6),
+        Offset(0, -ph - 4),
         Paint()
-          ..color = _pageShade.withValues(alpha: alpha)
-          ..strokeWidth = 3);
+          ..color = _coverDark.withValues(alpha: alpha)
+          ..strokeWidth = 4
+          ..strokeCap = StrokeCap.round);
+  }
+
+  /// Pinta una hoja (o la tapa) girada [a] radianes sobre el lomo, con perspectiva: de 0 a π/2 se ve su cara de
+  /// delante a la derecha; de π/2 a π, su cara de atrás a la izquierda. Se oscurece al ponerse de canto.
+  void _hinged(Canvas canvas, double a, void Function(Canvas) front,
+      void Function(Canvas) back, double alpha) {
+    final m = Matrix4.identity()
+      ..setEntry(3, 2, 0.0024)
+      ..rotateY(a);
+    canvas.save();
+    canvas.transform(m.storage);
+    // En su propia capa, para que la sombra oscurezca solo la hoja y no lo que hay debajo
+    canvas.saveLayer(null, Paint());
+    (a <= math.pi / 2 ? front : back)(canvas);
+    final shade = math.sin(a);
+    if (shade > 0.02) {
+      canvas.drawRect(
+          const Rect.fromLTRB(-20, -400, 400, 20),
+          Paint()
+            ..blendMode = BlendMode.srcATop
+            ..color = Colors.black.withValues(alpha: 0.30 * shade * alpha));
+    }
+    canvas.restore();
+    canvas.restore();
+  }
+
+  /// La tapa por fuera: roja, con su borde, una estrella y una lunita.
+  void _coverFront(Canvas canvas, double pw, double ph, double alpha) {
+    final r = RRect.fromRectAndRadius(
+        Rect.fromLTRB(-2, -ph - 6, pw + 7, 8), const Radius.circular(10));
+    canvas.drawRRect(r, Paint()..color = _cover.withValues(alpha: alpha));
+    canvas.drawRRect(
+        r.deflate(6),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = _cream.withValues(alpha: 0.55 * alpha));
+    _star(canvas, 0, Colors.white,
+        at: Offset(pw * 0.55, -ph * 0.55), radius: pw * 0.17, alpha: alpha);
+    canvas.drawCircle(Offset(pw * 0.30, -ph * 0.22), pw * 0.07,
+        Paint()..color = _moon.withValues(alpha: alpha));
+    canvas.drawCircle(Offset(pw * 0.33, -ph * 0.24), pw * 0.06,
+        Paint()..color = _cover.withValues(alpha: alpha));
+  }
+
+  /// La tapa por dentro (cuando ya cayó a la izquierda): el cartón y la primera hoja pegada.
+  void _coverInside(Canvas canvas, double pw, double ph, double alpha) {
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTRB(-2, -ph - 6, pw + 7, 8), const Radius.circular(10)),
+        Paint()..color = _coverDark.withValues(alpha: alpha));
+    _pageShape(canvas, pw, ph, 1, alpha);
   }
 
   void _pageShape(Canvas canvas, double pw, double ph, double k, double alpha) {

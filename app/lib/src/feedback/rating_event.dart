@@ -7,7 +7,7 @@ const String appVersion = '1.0.0';
 
 /// Número de compilación (lo que va detrás del `+` en el pubspec): distingue una versión de otra en las tiendas.
 /// Una prueba verifica que coincida con el pubspec.
-const int appBuild = 32;
+const int appBuild = 33;
 
 /// La versión como se le enseña a la familia: «1.0.0 (31)».
 const String appVersionLabel = '$appVersion ($appBuild)';

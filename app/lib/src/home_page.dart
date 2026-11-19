@@ -913,6 +913,15 @@ class _HomePageState extends State<HomePage> {
               ),
               _news(),
               _recommended(),
+              // El holograma, a la vista (antes quedaba al final y casi nadie llegaba)
+              const SizedBox(height: 18),
+              _GuideCard(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => HologramGuidePage(bundle: widget.bundle),
+                  ),
+                ),
+              ),
               const SizedBox(height: 26),
               Text('Cuentos para aprender',
                   key: const Key('home-morals-title'),
@@ -922,14 +931,6 @@ class _HomePageState extends State<HomePage> {
               Text('Elige uno o toca «Contar uno» y la app elige por ti.',
                   style: text.bodyMedium!.copyWith(color: Palette.mutedText)),
               _moralShelves(pack),
-              const SizedBox(height: 18),
-              _GuideCard(
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => HologramGuidePage(bundle: widget.bundle),
-                  ),
-                ),
-              ),
             ],
           ),
         ),
@@ -963,14 +964,31 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               const SizedBox(width: 10),
+              // Con su nombre escrito: un dado solo no se entiende
               SizedBox(
-                width: 64,
+                width: 108,
                 height: 64,
-                child: IconButton.filledTonal(
+                child: FilledButton.tonal(
                   key: const Key('home-surprise'),
-                  tooltip: 'Sorpréndeme',
                   onPressed: _surprise,
-                  icon: const Icon(Icons.casino_outlined, size: 28),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24)),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.shuffle_rounded, size: 24),
+                        const SizedBox(height: 2),
+                        Text('Sorpréndeme',
+                            style: text.labelLarge!
+                                .copyWith(fontWeight: FontWeight.w800)),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -1317,7 +1335,7 @@ class _ContinueCard extends StatelessWidget {
   }
 }
 
-/// Invitación (discreta) a armar el holograma en casa; lleva a la guía y al PDF.
+/// Invitación a armar el holograma en casa (justo después del cuento de esta noche); lleva a la guía y al PDF.
 class _GuideCard extends StatelessWidget {
   const _GuideCard({required this.onTap});
 
@@ -1352,9 +1370,10 @@ class _GuideCard extends StatelessWidget {
                     Text('Holograma en casa',
                         style: text.titleMedium!
                             .copyWith(fontWeight: FontWeight.w800)),
-                    Text('Haz una pirámide con un adulto',
-                        style:
-                            text.bodySmall!.copyWith(color: Palette.mutedText)),
+                    Text(
+                        'Mira los cuentos flotar en el aire. Se arma con un adulto.',
+                        style: text.bodyMedium!
+                            .copyWith(color: Palette.mutedText)),
                   ],
                 ),
               ),
