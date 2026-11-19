@@ -34,7 +34,7 @@ import 'ui/children_page.dart';
 import 'ui/hero_banner.dart';
 import 'ui/hero_gender_dialog.dart';
 import 'ui/moral_style.dart';
-import 'ui/moral_tile.dart';
+import 'home/moral_shelves.dart';
 import 'ui/night_background.dart';
 import 'ui/palette.dart';
 import 'brand.dart';
@@ -84,9 +84,6 @@ class _HomePageState extends State<HomePage> {
 
   Future<StageArt?> _artFor(String id) =>
       _arts[id] ??= loadStageArt(widget.bundle, pack: id);
-
-  /// `null` = «Sorpréndeme» (el caldero elige).
-  String? _selectedMoral;
 
   late final ReadingProgress _progress =
       widget.progress ?? ReadingProgress(MemoryShelfStore());
@@ -201,54 +198,33 @@ class _HomePageState extends State<HomePage> {
     ));
   }
 
-  /// «Crear cuento». Con la suscripción, el caldero crea uno nuevo; sin ella, se cuenta uno de los gratis (de la
-  /// enseñanza elegida si hay alguno), para que la familia pruebe la app de verdad.
-  ///
-  /// Con el catálogo fijo (lanzamiento) siempre se cuenta uno del catálogo: de los que puede leer (todos con la
-  /// suscripción, los gratis sin ella), de la enseñanza elegida si hay alguno y, si se puede, del paquete abierto.
-  /// El último cuento que contó «Contar un cuento» (para no repetirlo seguido).
+  /// La enseñanza del último cuento que se pidió por enseñanza («Contar uno» de una fila): «Contar otro cuento»
+  /// sigue con ella. `null` = cualquiera.
+  String? _selectedMoral;
+
+  /// El desplazamiento del inicio (vuelve arriba al terminar un cuento).
+  final _homeScroll = ScrollController();
+
+  /// El último cuento que contaron los botones (para no repetirlo seguido).
   String? _lastToldRef;
 
-  Future<void> _create(Pack pack) async {
+  /// Los cuentos que esta familia puede leer ahora (todos con la suscripción; sin ella, los gratis y el regalo),
+  /// ya con el nombre del niño. `null` si el catálogo aún carga.
+  Future<List<CatalogStory>> _readable() async {
     final access = AccessScope.read(context);
-    final fixed = widget.catalogOnly;
-    if (access.premium && !fixed) {
-      return _openStory(pack, seed: null, option: _selectedMoral);
-    }
     final child = SettingsScope.maybeOf(context)?.child;
     final catalog = (await _catalogFuture())
         .withAccess(hidden: access.hiddenStories)
         .forChild(heroName: child?.heroName, heroGender: child?.heroGender);
-    if (!mounted) return;
-    final readable = [
+    return [
       for (final s in catalog.stories)
-        if (access.premium || access.isFree(s.pack.id, s.premise.id)) s,
+        if (access.canRead(s.pack.id, s.premise.id)) s,
     ];
-    if (readable.isEmpty) {
-      await openPaywall(context);
-      return;
-    }
-    final moral = _selectedMoral;
-    final byMoral = [
-      for (final s in readable)
-        if (moral == null || s.moral?.id == moral) s,
-    ];
-    var pool = byMoral.isNotEmpty ? byMoral : readable;
-    // Con la suscripción, del mundo abierto si se puede; sin ella se rota entre los gratis de todos los mundos
-    // (en cada mundo hay uno solo: si no, el botón contaría siempre el mismo).
-    final inPack = [
-      for (final s in pool)
-        if (s.pack.id == pack.id) s,
-    ];
-    if (fixed && access.premium && inPack.length > 1) pool = inPack;
-    // Nunca el mismo dos veces seguidas, si hay otro.
-    final fresh = [
-      for (final s in pool)
-        if ('${s.pack.id}:${s.premise.id}' != _lastToldRef) s,
-    ];
-    if (fresh.isNotEmpty) pool = fresh;
-    final s = pool[widget.seedProvider().abs() % pool.length];
-    _lastToldRef = '${s.pack.id}:${s.premise.id}';
+  }
+
+  void _tellPicked(CatalogStory s) {
+    final child = SettingsScope.maybeOf(context)?.child;
+    _lastToldRef = s.key;
     _tellCatalog(
       s,
       s.options(
@@ -256,6 +232,92 @@ class _HomePageState extends State<HomePage> {
         heroName: child?.heroName,
         heroGender: child?.heroGender,
       ),
+    );
+  }
+
+  /// Uno al azar de [pool], nunca el mismo dos veces seguidas si hay otro.
+  CatalogStory _pick(List<CatalogStory> pool) {
+    final fresh = [
+      for (final s in pool)
+        if (s.key != _lastToldRef) s,
+    ];
+    final from = fresh.isNotEmpty ? fresh : pool;
+    return from[widget.seedProvider().abs() % from.length];
+  }
+
+  /// «Contar uno» de una enseñanza: siempre de esa enseñanza (nunca cambia sin avisar). Con la suscripción y el
+  /// caldero, crea uno nuevo; con el catálogo fijo, uno de los que pueden leer, del paquete abierto si hay. Si no
+  /// pueden leer ninguno de esa enseñanza, lo dice y ofrece la suscripción.
+  Future<void> _tellMoral(Pack pack, String moralId, String moralName) async {
+    _selectedMoral = moralId;
+    final access = AccessScope.read(context);
+    if (access.premium && !widget.catalogOnly) {
+      return _openStory(pack, seed: null, option: moralId);
+    }
+    final readable = await _readable();
+    if (!mounted) return;
+    final byMoral = [
+      for (final s in readable)
+        if (s.moral?.id == moralId) s,
+    ];
+    if (byMoral.isEmpty) {
+      await openPaywall(context,
+          reason: 'Los cuentos de $moralName son de la suscripción. '
+              'Puedes leer gratis la primera página de cada uno.');
+      return;
+    }
+    final inPack = [
+      for (final s in byMoral)
+        if (s.pack.id == pack.id) s,
+    ];
+    _tellPicked(_pick(inPack.length > 1 ? inPack : byMoral));
+  }
+
+  /// «Contar un cuento»: el de «Para esta noche» (lo que se ve es lo que se cuenta). Con la suscripción y el
+  /// caldero, crea uno nuevo.
+  Future<void> _create(Pack pack) async {
+    _selectedMoral = null;
+    final access = AccessScope.read(context);
+    if (access.premium && !widget.catalogOnly) {
+      return _openStory(pack, seed: null, option: null);
+    }
+    final readable = await _readable();
+    if (!mounted) return;
+    if (readable.isEmpty) {
+      await openPaywall(context);
+      return;
+    }
+    final tonight = _tonight(readable);
+    final s = tonight.isNotEmpty && tonight.first.key != _lastToldRef
+        ? tonight.first
+        : _pick(readable);
+    _tellPicked(s);
+  }
+
+  /// «Sorpréndeme»: uno al azar de los que pueden leer.
+  Future<void> _surprise() async {
+    _selectedMoral = null;
+    final readable = await _readable();
+    if (!mounted) return;
+    if (readable.isEmpty) {
+      await openPaywall(context);
+      return;
+    }
+    _tellPicked(_pick(readable));
+  }
+
+  /// Los recomendados de hoy para el niño activo (el primero es «el cuento de esta noche»).
+  List<CatalogStory> _tonight(List<CatalogStory> readable) {
+    final child = SettingsScope.maybeOf(context)?.child;
+    return recommend(
+      StoryCatalog(readable),
+      childAge: child?.age,
+      childId: child?.id,
+      day: DateTime.now().toIso8601String().substring(0, 10),
+      recent: [
+        for (final e in widget.shelf.recent)
+          (premiseId: e.premiseId, packId: e.packId, moralId: e.moralId),
+      ],
     );
   }
 
@@ -412,6 +474,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void dispose() {
     widget.feedback.pendingChanges.removeListener(_refreshPending);
+    _homeScroll.dispose();
     super.dispose();
   }
 
@@ -540,7 +603,10 @@ class _HomePageState extends State<HomePage> {
           voice: voice,
         ),
       ),
-    );
+    ).then((_) {
+      // Al volver del cuento, arriba: ahí está la pregunta de cuánto les gustó y «Oír otra vez».
+      if (_homeScroll.hasClients) _homeScroll.jumpTo(0);
+    });
   }
 
   /// Vuelve a contar un cuento guardado con su propio paquete (puede no ser el que está abierto).
@@ -771,6 +837,7 @@ class _HomePageState extends State<HomePage> {
       children: [
         Expanded(
           child: ListView(
+            controller: _homeScroll,
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
             children: [
               FutureBuilder<StageArt?>(
@@ -809,12 +876,6 @@ class _HomePageState extends State<HomePage> {
                   },
                 ),
               ],
-              const SizedBox(height: 22),
-              Text('¿Qué quieres aprender hoy?',
-                  style:
-                      text.titleLarge!.copyWith(fontWeight: FontWeight.w800)),
-              const SizedBox(height: 12),
-              _moralGrid(pack),
               ListenableBuilder(
                 listenable: widget.shelf,
                 builder: (context, _) {
@@ -833,6 +894,15 @@ class _HomePageState extends State<HomePage> {
               ),
               _news(),
               _recommended(),
+              const SizedBox(height: 26),
+              Text('Cuentos para aprender',
+                  key: const Key('home-morals-title'),
+                  style:
+                      text.titleLarge!.copyWith(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 4),
+              Text('Elige uno o toca «Contar uno» y la app elige por ti.',
+                  style: text.bodyMedium!.copyWith(color: Palette.mutedText)),
+              _moralShelves(pack),
               const SizedBox(height: 18),
               _GuideCard(
                 onTap: () => Navigator.of(context).push(
@@ -853,20 +923,38 @@ class _HomePageState extends State<HomePage> {
               colors: [Palette.skyLow.withValues(alpha: 0), Palette.skyLow],
             ),
           ),
-          child: SizedBox(
-            width: double.infinity,
-            height: 64,
-            child: FilledButton.icon(
-              onPressed: () => _create(pack),
-              style: FilledButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(32)),
-                textStyle:
-                    text.titleLarge!.copyWith(fontWeight: FontWeight.w800),
+          child: Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 64,
+                  child: FilledButton.icon(
+                    onPressed: () => _create(pack),
+                    style: FilledButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(32)),
+                      textStyle: text.titleLarge!
+                          .copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    icon: const Icon(Icons.auto_stories, size: 28),
+                    // Con letra grande en un teléfono estrecho se encoge (no se corta)
+                    label: const FittedBox(
+                        fit: BoxFit.scaleDown, child: Text('Contar un cuento')),
+                  ),
+                ),
               ),
-              icon: const Icon(Icons.auto_stories, size: 28),
-              label: const Text('Contar un cuento'),
-            ),
+              const SizedBox(width: 10),
+              SizedBox(
+                width: 64,
+                height: 64,
+                child: IconButton.filledTonal(
+                  key: const Key('home-surprise'),
+                  tooltip: 'Sorpréndeme',
+                  onPressed: _surprise,
+                  icon: const Icon(Icons.casino_outlined, size: 28),
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -977,19 +1065,6 @@ class _HomePageState extends State<HomePage> {
                     coverHeight: 170,
                     onTap: () => _openCatalogStory(picks.first),
                   ),
-                  if (picks.length > 1) ...[
-                    const SizedBox(height: 14),
-                    Text('También te pueden gustar',
-                        style: text.titleMedium!
-                            .copyWith(fontWeight: FontWeight.w800)),
-                    for (final s in picks.skip(1))
-                      StoryRow(
-                        story: s,
-                        preview: previews.of(s),
-                        artFor: _artFor,
-                        onTap: () => _openCatalogStory(s),
-                      ),
-                  ],
                   if (gift != null) ...[
                     const SizedBox(height: 14),
                     _GiftCard(
@@ -1014,48 +1089,78 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _moralGrid(Pack pack) {
-    // Al cambiar de paquete, una enseñanza elegida que aquí no tiene cuentos vuelve a «Sorpréndeme»
-    if (_selectedMoral != null &&
-        !pack.moralsWithStories.any((m) => m.id == _selectedMoral)) {
-      _selectedMoral = null;
-    }
-    final tiles = <Widget>[
-      MoralTile(
-        name: 'Sorpréndeme',
-        style: MoralStyle.surprise,
-        selected: _selectedMoral == null,
-        onTap: () => setState(() => _selectedMoral = null),
-      ),
-      for (final moral in pack.moralsWithStories)
-        MoralTile(
-          name: moral.name,
-          style: MoralStyle.of(moral.id),
-          selected: _selectedMoral == moral.id,
-          onTap: () => setState(() => _selectedMoral = moral.id),
-        ),
-    ];
-    // De dos en dos; cada fila toma la altura de su tarjeta más alta (así la letra grande no se corta).
-    return Column(
-      children: [
-        for (var i = 0; i < tiles.length; i += 2) ...[
-          if (i > 0) const SizedBox(height: 12),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: tiles[i]),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox(),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
+  /// Una fila por enseñanza con todos sus cuentos (primero los que pueden leer y los del paquete abierto).
+  Widget _moralShelves(Pack pack) => FutureBuilder<StoryCatalog>(
+        future: _catalogFuture(),
+        builder: (context, snap) {
+          final catalog = snap.data;
+          if (catalog == null) return const SizedBox(height: 200);
+          final access = AccessScope.of(context);
+          final settings = SettingsScope.maybeOf(context);
+          final child = settings?.child;
+          final visible = catalog
+              .withAccess(hidden: access.hiddenStories)
+              .forChild(
+                  heroName: child?.heroName, heroGender: child?.heroGender);
+          final previews = _previewsFor(settings);
+          bool locked(CatalogStory s) =>
+              !access.canRead(s.pack.id, s.premise.id);
+          final morals = <String, Moral>{};
+          for (final s in visible.stories) {
+            if (s.moral != null) {
+              morals.putIfAbsent(s.moral!.id, () => s.moral!);
+            }
+          }
+          int rank(CatalogStory s) =>
+              (locked(s) ? 2 : 0) + (s.pack.id == pack.id ? 0 : 1);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final m in morals.values)
+                ...() {
+                  final indexed = [
+                    for (final s in visible.stories)
+                      if (s.moral?.id == m.id) s,
+                  ];
+                  final stories = [...indexed]..sort((a, b) {
+                      final c = rank(a).compareTo(rank(b));
+                      return c != 0
+                          ? c
+                          : indexed.indexOf(a).compareTo(indexed.indexOf(b));
+                    });
+                  return [
+                    const SizedBox(height: 22),
+                    MoralShelf(
+                      moralId: m.id,
+                      name: m.name,
+                      stories: stories,
+                      previews: previews,
+                      artFor: _artFor,
+                      isLocked: locked,
+                      onOpen: _openCatalogStory,
+                      onTell: () => _tellMoral(pack, m.id, m.name),
+                      onSeeAll: () =>
+                          Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => CategoryPage(
+                          isLocked: locked,
+                          category: CatalogCategory(
+                            id: 'moral:${m.id}',
+                            title: m.name,
+                            emoji: '',
+                            stories: stories,
+                          ),
+                          previews: previews,
+                          artFor: _artFor,
+                          onOpen: _openCatalogStory,
+                        ),
+                      )),
+                    ),
+                  ];
+                }(),
+            ],
+          );
+        },
+      );
 }
 
 class _TopBar extends StatelessWidget {

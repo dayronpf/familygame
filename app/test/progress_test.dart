@@ -237,8 +237,8 @@ void main() {
       final first = newsItems.first;
       final close = find.byKey(Key('news-close-${first.id}'));
       // El carrusel está más abajo que las enseñanzas: se baja hasta que se arme
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
-      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(close, 200,
+          scrollable: find.byType(Scrollable).first);
       await tester.tap(close);
       await tester.pumpAndSettle();
       expect(settings.dismissedNews, contains(first.id));

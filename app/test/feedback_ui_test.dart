@@ -57,13 +57,21 @@ void main() {
 
   Future<void> createStory(WidgetTester tester,
       {String moral = 'Honestidad'}) async {
-    // En pantallas estrechas el inicio es más alto que la pantalla: se desplaza hasta cada control.
-    for (final label in [moral, 'Contar un cuento']) {
-      await tester.scrollUntilVisible(find.text(label), 200,
-          scrollable: find.byType(Scrollable).first);
-      await tester.tap(find.text(label));
-      await tester.pump();
-    }
+    // «Contar uno» de la fila de esa enseñanza (más abajo en el inicio: se desplaza hasta ella).
+    const ids = {
+      'Honestidad': 'honestidad',
+      'Valentía': 'valentia',
+      'Generosidad': 'generosidad',
+      'Amistad': 'amistad',
+      'Humildad': 'humildad',
+      'Perseverancia': 'perseverancia',
+    };
+    final tell = find.byKey(Key('tell-moral-${ids[moral]}'));
+    await tester.scrollUntilVisible(tell, 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(tell);
+    await tester.pumpAndSettle();
+    await tester.tap(tell);
     await tester.pumpAndSettle();
   }
 
@@ -279,6 +287,8 @@ void main() {
       expect(
           find.textContaining('¿Cuánto les gustó «Honestidad'), findsOneWidget);
 
+      await tester.ensureVisible(find.byKey(const Key('rating-2')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('rating-2')));
       await tester.pumpAndSettle();
       await ensureReasons(tester);
@@ -374,6 +384,8 @@ void main() {
     expect(transport.sent, isEmpty,
         reason: 'no se envía nada sin que respondan');
 
+    await tester.ensureVisible(find.byKey(const Key('rating-4')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('rating-4')));
     await tester.pumpAndSettle();
     expect(transport.sent, hasLength(1));

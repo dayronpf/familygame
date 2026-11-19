@@ -81,14 +81,14 @@ void main() {
       final shelf = await openApp(tester);
       await openPack(tester, 'Mar de las Estrellas');
       expect(settingsOf(tester).packId, 'mar');
-      expect(find.text('¿Qué quieres aprender hoy?'), findsOneWidget);
+      expect(find.text('Contar un cuento'), findsOneWidget);
       // Se elige una enseñanza del paquete y sale su cuento
-      await tester.ensureVisible(find.text('Amistad'));
+      await tester.scrollUntilVisible(
+          find.byKey(const Key('tell-moral-amistad')), 300,
+          scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(find.byKey(const Key('tell-moral-amistad')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Amistad'));
-      await tester.pump();
-
-      await tester.tap(find.text('Contar un cuento'));
+      await tester.tap(find.byKey(const Key('tell-moral-amistad')));
       await tester.pumpAndSettle();
       // Un cuento de amistad del Mar de las Estrellas
       final told = shelf.recent.first;

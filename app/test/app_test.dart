@@ -56,24 +56,27 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('muestra las enseñanzas del pack', (tester) async {
+  testWidgets('muestra una fila de cuentos por enseñanza', (tester) async {
     await openApp(tester);
     expect(find.text(appName), findsOneWidget);
-    for (final name in [
-      'Sorpréndeme',
-      'Honestidad',
-      'Generosidad',
-      'Valentía'
-    ]) {
-      expect(find.text(name), findsOneWidget);
+    expect(find.byKey(const Key('home-surprise')), findsOneWidget);
+    for (final id in ['honestidad', 'generosidad', 'valentia']) {
+      final shelf = find.byKey(Key('moral-shelf-$id'));
+      await tester.scrollUntilVisible(shelf, 300,
+          scrollable: find.byType(Scrollable).first);
+      expect(shelf, findsOneWidget);
+      expect(find.byKey(Key('tell-moral-$id')), findsOneWidget);
     }
   });
 
   testWidgets('crea un cuento con la enseñanza elegida', (tester) async {
     await openApp(tester);
-    await tester.tap(find.text('Honestidad'));
-    await tester.pump();
-    await tester.tap(find.text('Contar un cuento'));
+    await tester.scrollUntilVisible(
+        find.byKey(const Key('tell-moral-honestidad')), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.byKey(const Key('tell-moral-honestidad')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tell-moral-honestidad')));
     await tester.pumpAndSettle();
 
     // El héroe del pack medieval es siempre Aldo o Mara (aparece en alguna escena, aunque la primera sea de otro).
@@ -95,9 +98,12 @@ void main() {
 
   testWidgets('cada escena del cuento lleva su dibujo animado', (tester) async {
     await openApp(tester);
-    await tester.tap(find.text('Valentía'));
-    await tester.pump();
-    await tester.tap(find.text('Contar un cuento'));
+    await tester.scrollUntilVisible(
+        find.byKey(const Key('tell-moral-valentia')), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.byKey(const Key('tell-moral-valentia')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tell-moral-valentia')));
     await tester.pumpAndSettle();
     expect(find.byType(StoryStage), findsWidgets);
     expect(
@@ -113,9 +119,12 @@ void main() {
         feedback: _feedback(),
         animateArt: false));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Honestidad'));
-    await tester.pump();
-    await tester.tap(find.text('Contar un cuento'));
+    await tester.scrollUntilVisible(
+        find.byKey(const Key('tell-moral-honestidad')), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.byKey(const Key('tell-moral-honestidad')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tell-moral-honestidad')));
     await tester.pumpAndSettle();
     expect(find.byType(StoryStage), findsNothing);
     expect(find.textContaining(RegExp('Aldo|Mara')), findsWidgets);
@@ -134,9 +143,12 @@ void main() {
         animateArt: false,
         catalogOnly: false));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Valentía'));
-    await tester.pump();
-    await tester.tap(find.text('Contar un cuento'));
+    await tester.scrollUntilVisible(
+        find.byKey(const Key('tell-moral-valentia')), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.byKey(const Key('tell-moral-valentia')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tell-moral-valentia')));
     await tester.pumpAndSettle();
 
     String storyText() => tester

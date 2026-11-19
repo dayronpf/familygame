@@ -161,9 +161,12 @@ void main() {
         '«Contar un cuento» cuenta uno del catálogo de esa enseñanza, sin el nombre del niño ni preguntas',
         (tester) async {
       final (_, shelf) = await openApp(tester);
-      await tester.tap(find.text('Valentía'));
-      await tester.pump();
-      await tester.tap(find.text('Contar un cuento'));
+      await tester.scrollUntilVisible(
+          find.byKey(const Key('tell-moral-valentia')), 300,
+          scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(find.byKey(const Key('tell-moral-valentia')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('tell-moral-valentia')));
       await tester.pumpAndSettle();
       // Uno de valentía del Reino de la Luna, contado con las opciones fijas de su entrada del catálogo
       final entry = shelf.recent.first;

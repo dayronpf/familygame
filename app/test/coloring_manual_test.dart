@@ -16,12 +16,13 @@ void main() {
     for (final id in ['medieval', 'mar']) {
       final art = await tester.runAsync(
           () async => StageArt(await loadArtLibrary(FileBundle(), pack: id)));
-      final pack = Pack.fromJson(jsonDecode(
-              File('assets/packs/$id/pack.json').readAsStringSync())
-          as Map<String, Object?>);
+      final pack = Pack.fromJson(
+          jsonDecode(File('assets/packs/$id/pack.json').readAsStringSync())
+              as Map<String, Object?>);
       final story = StoryEngine(pack).generate(StoryOptions(seed: 5));
       final setup = stageFor(art!, story.cast, story.scenes[1].directives)!;
-      final png = await tester.runAsync(() => coloringPagePng(setup, width: 1100));
+      final png =
+          await tester.runAsync(() => coloringPagePng(setup, width: 1100));
       File('$out/colorear_$id.png').writeAsBytesSync(png!);
     }
   }, skip: out == null);

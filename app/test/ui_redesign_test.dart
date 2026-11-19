@@ -111,7 +111,7 @@ void main() {
       }
       expect(find.byKey(const Key('share-app')), findsOneWidget);
       expect(find.byKey(const Key('open-settings')), findsOneWidget);
-      expect(find.text('¿Qué quieres aprender hoy?'), findsOneWidget);
+      expect(find.text('Contar un cuento'), findsOneWidget);
       // Sin desplazarse: las cuatro tarjetas y el botón grande caben en un teléfono.
       expect(find.text('Contar un cuento'), findsOneWidget);
     });
@@ -189,7 +189,7 @@ void main() {
       await goToPacks(tester);
       await tester.tap(find.text('Reino de la Luna'));
       await tester.pumpAndSettle();
-      expect(find.text('¿Qué quieres aprender hoy?'), findsOneWidget);
+      expect(find.text('Contar un cuento'), findsOneWidget);
     });
 
     testWidgets('un paquete que llegará explica que será de pago',
@@ -220,9 +220,13 @@ void main() {
         'el cuento se anota, se guarda con el corazón y se vuelve a oír',
         (tester) async {
       final shelf = await openApp(tester, seed: 5);
-      await tester.tap(find.text('Honestidad'));
-      await tester.pump();
-      await tester.tap(find.text('Contar un cuento'));
+      await tester.scrollUntilVisible(
+          find.byKey(const Key('tell-moral-honestidad')), 300,
+          scrollable: find.byType(Scrollable).first);
+      await tester
+          .ensureVisible(find.byKey(const Key('tell-moral-honestidad')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('tell-moral-honestidad')));
       await tester.pumpAndSettle();
       expect(shelf.recent, hasLength(1));
       // Con el catálogo fijo se cuenta un cuento de honestidad con sus opciones fijas (sin enseñanza pedida aparte)

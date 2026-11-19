@@ -228,7 +228,7 @@ void main() {
       final card = find.byKey(const Key('gift-card'));
       await tester.scrollUntilVisible(card, 300,
           scrollable: find.byType(Scrollable).first);
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+      await tester.ensureVisible(card);
       await tester.pumpAndSettle();
       await tester.tap(card);
       await tester.pumpAndSettle();
