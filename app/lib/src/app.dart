@@ -21,6 +21,7 @@ import 'shelf/story_shelf.dart';
 import 'theme.dart';
 import 'store/trial_offer_page.dart';
 import 'ui/splash_page.dart';
+import 'widget/tonight_widget.dart';
 import 'ui/voice_services.dart';
 import 'ui/wizard_page.dart';
 import 'brand.dart';
@@ -43,6 +44,7 @@ class CalderoApp extends StatefulWidget {
     this.showSplash = false,
     this.splashMinimum = const Duration(milliseconds: 4200),
     this.splashSound,
+    this.tonightWidget,
     this.recordings,
     this.recordedVoice = false,
     this.catalogOnly = brand.catalogOnly,
@@ -90,6 +92,9 @@ class CalderoApp extends StatefulWidget {
 
   /// El sonido de la bienvenida (la app de verdad; en las pruebas no suena nada).
   final SplashSound? splashSound;
+
+  /// El widget «El cuento de esta noche» de la pantalla de inicio (nada en las pruebas).
+  final TonightWidget? tonightWidget;
 
   /// Grabaciones de la familia (en las pruebas no hay: no se ofrece grabar).
   final FamilyRecordings? recordings;
@@ -219,6 +224,7 @@ class _CalderoAppState extends State<CalderoApp> {
                         progress: _progress,
                         animateArt: widget.animateArt,
                         catalogOnly: widget.catalogOnly,
+                        tonightWidget: widget.tonightWidget,
                       ),
           ),
           // El splash se desvanece al caer (en vez de desaparecer de golpe)

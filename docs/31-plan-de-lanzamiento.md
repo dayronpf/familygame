@@ -37,10 +37,29 @@ Del estudio de Readmio ([replica/recon.md](../replica/recon.md)). Mininoches cub
 | B7 | Volver a decir el nombre del niño en el cuento grabado | ☐ |
 | B8 | Grabar la voz de mamá o papá | ☐ |
 | B9 | Otros idiomas: inglés y luego portugués | ☐ |
-| B10 | Widgets en la pantalla de inicio del teléfono | ☐ |
+| B10 | Widgets en la pantalla de inicio del teléfono | ✅ Android: «El cuento de esta noche» (1.0.0+34). iPhone: con la versión de App Store |
 | B11 | «La niña de la mochila verde»: el niño que se burla usa el dibujo del molinero adulto. Hay que dibujar un niño nuevo o reescribir esa parte | ☐ |
 
 **Lo que no se copia de Readmio:** la lectura con micrófono que dispara sonidos, y su catálogo, arte y mascota.
+
+## Etapa C · A futuro: leer mejor y no aburrirse
+
+Son dos ideas fuera del alcance inicial (pedidas el 19-nov-2026). La investigación y las propuestas completas están en [38](38-lectura-y-atencion.md). Ninguna usa IA en la nube, así que **no cuestan nada por uso**.
+
+| # | Idea | Meta | Esfuerzo | Estado |
+|---|---|---|---|---|
+| C1 | **Karaoke:** la palabra que suena se ilumina (tiempos sacados una vez al grabar) | Lectura | M | ☐ |
+| C2 | **Toca y oye:** tocar una palabra la separa en sílabas y la dice | Lectura | S/M | ☐ |
+| C3 | **Primeras palabras:** en «Leemos juntos», el niño dice las palabras fáciles | Lectura | M | ☐ |
+| C4 | **Niveles de lectura y 2 o 3 preguntas con dibujos**, antes del cuento | Lectura | S/M | ☐ |
+| C5 | **El cuento te escucha:** voz reconocida en el teléfono, sin internet (experimento, Android) | Lectura | L | ☐ |
+| C6 | **Curva de energía:** mucho color y movimiento al inicio, cada vez más calma hasta dormir | Atención | S/M | ☐ |
+| C7 | **Mascota** con animación al estilo Disney que al final bosteza y se duerme | Atención | M | ☐ |
+| C8 | **Inicio que se toca:** cosas que se mueven y suenan, solo fuera del cuento | Atención | S/M | ☐ |
+| C9 | **Premio de la mañana** y racha sin castigo | Hábito | S | ☐ |
+| C10 | **Final solo audio:** la pantalla se apaga y sigue la voz | Sueño | S | ☐ |
+
+Dentro del cuento no van botones ni juegos: la evidencia dice que distraen y empeoran la comprensión.
 
 ## Ya hecho antes de este plan
 

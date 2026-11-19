@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:caldero_engine/caldero_engine.dart';
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/material.dart';
 
 import 'art/coloring_page.dart';
@@ -11,6 +14,7 @@ import 'feedback/feedback_service.dart';
 import 'feedback/feedback_store.dart';
 import 'feedback/rating_card.dart';
 import 'guide/holograma_guide.dart';
+import 'widget/tonight_widget.dart';
 import 'home/news.dart';
 import 'narration/recorded_voice.dart';
 import 'recordings/family_recordings.dart';
@@ -54,6 +58,7 @@ class HomePage extends StatefulWidget {
     this.animateArt = true,
     this.catalogOnly = brand.catalogOnly,
     this.coloringSender = shareColoringPage,
+    this.tonightWidget,
   });
 
   /// Lanzamiento (`brand.catalogOnly`): solo los cuentos del catálogo grabado, contados siempre igual.
@@ -61,6 +66,9 @@ class HomePage extends StatefulWidget {
 
   /// Cómo se entrega el dibujo para colorear (por defecto, el menú de compartir; las pruebas ponen uno de mentira).
   final ColoringSender coloringSender;
+
+  /// El widget de la pantalla de inicio (nada en las pruebas).
+  final TonightWidget? tonightWidget;
 
   /// Progreso y premios (por defecto, en memoria).
   final ReadingProgress? progress;
@@ -480,10 +488,72 @@ class _HomePageState extends State<HomePage> {
     widget.feedback.flush(); // envía lo que haya esperando; nunca bloquea
     widget.feedback.pendingChanges.addListener(_refreshPending);
     _refreshPending();
+    final tw = widget.tonightWidget;
+    if (tw != null) {
+      widget.shelf.addListener(_syncWidget);
+      _widgetTaps = tw.taps.listen(_openFromWidget);
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        _openFromWidget(await tw.launchedWith());
+        _syncWidget();
+      });
+    }
+  }
+
+  StreamSubscription<String?>? _widgetTaps;
+
+  /// Pone en el widget de la pantalla de inicio el cuento de esta noche (el mismo que «Contar un cuento»).
+  Future<void> _syncWidget() async {
+    final tw = widget.tonightWidget;
+    if (tw == null || !mounted) return;
+    try {
+      final readable = await _readable();
+      if (!mounted || readable.isEmpty) return;
+      final tonight = _tonight(readable);
+      final s = tonight.isNotEmpty ? tonight.first : readable.first;
+      final settings = SettingsScope.maybeOf(context);
+      final preview = _previewsFor(settings).of(s);
+      final art = await _artFor(s.pack.id);
+      if (!mounted) return;
+      final name = settings?.child.heroName;
+      await tw.show(
+        storyKey: s.key,
+        title: s.title,
+        subtitle: [if (name != null) 'Para $name', '${s.minutes} min']
+            .join(' · '),
+        cover: StoryCover(
+            story: s,
+            preview: preview,
+            artFor: (_) => SynchronousFuture(art)),
+      );
+    } catch (e) {
+      debugPrint('Widget sin poner al día: $e');
+    }
+  }
+
+  /// Tocaron el widget: se abre la ficha de ese cuento (o el inicio, si ya no está).
+  Future<void> _openFromWidget(String? key) async {
+    if (key == null || !mounted) return;
+    final access = AccessScope.read(context);
+    final child = SettingsScope.maybeOf(context)?.child;
+    final catalog = (await _catalogFuture())
+        .withAccess(hidden: access.hiddenStories)
+        .forChild(heroName: child?.heroName, heroGender: child?.heroGender);
+    if (!mounted) return;
+    setState(() => _tab = 0);
+    for (final s in catalog.stories) {
+      if (s.key == key) {
+        _openCatalogStory(s);
+        return;
+      }
+    }
   }
 
   @override
   void dispose() {
+    _widgetTaps?.cancel();
+    if (widget.tonightWidget != null) {
+      widget.shelf.removeListener(_syncWidget);
+    }
     widget.feedback.pendingChanges.removeListener(_refreshPending);
     _homeScroll.dispose();
     super.dispose();

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tonight_widget_description">El cuento de esta noche, a un toque</string>
+    <string name="tonight_widget_label">EL CUENTO DE ESTA NOCHE</string>
+    <string name="tonight_widget_title">Un cuento para soñar</string>
+    <string name="tonight_widget_sub">Abre Mininoches para elegirlo</string>
+    <string name="tonight_widget_play">▶  Contar</string>
+</resources>

@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'src/app.dart';
 import 'src/recordings/family_recordings.dart';
 import 'src/ui/splash_page.dart';
+import 'src/widget/tonight_widget.dart';
 import 'src/content/remote_content.dart';
 import 'src/feedback/feedback_service.dart';
 import 'src/feedback/feedback_store.dart';
@@ -63,6 +64,7 @@ Future<void> main() async {
     progress: ReadingProgress(PrefsProgressStore(prefs)),
     showSplash: true,
     splashSound: const AssetSplashSound(),
+    tonightWidget: const HomeTonightWidget(),
     recordedVoice: true,
   ));
   // Lo nuevo se busca después de arrancar y vale desde el siguiente arranque (no bloquea ni cambia lo que se ve).

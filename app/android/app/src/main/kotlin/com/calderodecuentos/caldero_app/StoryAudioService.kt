@@ -14,6 +14,7 @@ import android.media.session.PlaybackState
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.util.Log
 
 /**
  * Mantiene vivo el cuento con la pantalla bloqueada.
@@ -51,6 +52,14 @@ class StoryAudioService : Service() {
         @Volatile
         private var playing: Boolean = false
 
+        /**
+         * Solo arranca en primer plano si lo pidió la app desde [begin] (con la familia mirando la pantalla). Así nunca
+         * se pone en primer plano por otra vía (al encender el teléfono, por ejemplo: Android 15 lo prohíbe para
+         * `mediaPlayback` y la app se cerraría).
+         */
+        @Volatile
+        private var requested: Boolean = false
+
         /** Arranca el servicio (hay que llamarlo con la app a la vista). */
         fun begin(context: Context, title: String, playing: Boolean) {
             this.title = title
@@ -60,11 +69,18 @@ class StoryAudioService : Service() {
                 running.refresh()
                 return
             }
+            requested = true
             val intent = Intent(context, StoryAudioService::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                } else {
+                    context.startService(intent)
+                }
+            } catch (e: Exception) {
+                // Android no deja arrancarlo ahora (app en segundo plano): el cuento sigue, sin la notificación.
+                requested = false
+                Log.w("StoryAudioService", "No se pudo arrancar el servicio del cuento", e)
             }
         }
 
@@ -89,6 +105,13 @@ class StoryAudioService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        if (!requested) {
+            // Lo levantó otra cosa que no es la app a la vista (un botón de una notificación vieja, el sistema…):
+            // no se pone en primer plano y se apaga.
+            stopSelf()
+            return
+        }
+        requested = false // se usa una vez: el siguiente arranque tendrá que pedirlo otra vez
         instance = this
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -162,12 +185,18 @@ class StoryAudioService : Service() {
 
         val notification = buildNotification(s, isPlaying)
         if (first) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                startForeground(
-                    NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-                )
-            } else {
-                startForeground(NOTIFICATION_ID, notification)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    startForeground(
+                        NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+                    )
+                } else {
+                    startForeground(NOTIFICATION_ID, notification)
+                }
+            } catch (e: Exception) {
+                // Si Android no lo permite, se apaga sin cerrar la app
+                Log.w("StoryAudioService", "Sin primer plano para el cuento", e)
+                stopSelf()
             }
         } else {
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
