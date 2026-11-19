@@ -8,6 +8,7 @@ import '../ui/palette.dart';
 import '../ui/splash_page.dart';
 import 'access.dart';
 import 'purchases.dart';
+import 'welcome_premium_page.dart';
 
 /// Pone las compras al alcance del muro de pago (en las pruebas no hay tienda).
 class PurchasesScope extends InheritedWidget {
@@ -55,6 +56,9 @@ class _PaywallPageState extends State<PaywallPage> {
   PurchaseGateway? _purchases;
   bool _trialReminderSet = false;
 
+  /// Ya se mostró la bienvenida (la tienda puede avisar «listo» más de una vez).
+  bool _welcomed = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -94,12 +98,24 @@ class _PaywallPageState extends State<PaywallPage> {
     if (!mounted) return;
     setState(() {});
     final access = AccessScope.read(context);
-    if (_purchases?.state == PurchaseState.done && access.premium) {
+    if (_purchases?.state == PurchaseState.done &&
+        access.premium &&
+        !_welcomed) {
+      _welcomed = true;
       _remindTrialEnd(access.entitlement);
       _remindPromoEnd();
-      Navigator.of(context).maybePop(true);
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(
-          content: Text('¡Listo! Ya tienen todos los cuentos de $appName.')));
+      // Las gracias y la bienvenida, en lugar del muro de pago (quien lo abrió recibe `true`)
+      final real = _purchases is StorePurchases;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<bool>(
+          fullscreenDialog: true,
+          builder: (_) => WelcomePremiumPage(
+            sound: real ? const AssetSplashSound() : null,
+            animate: real,
+          ),
+        ),
+        result: true,
+      );
     }
   }
 

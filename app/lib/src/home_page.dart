@@ -26,6 +26,7 @@ import 'settings_page.dart';
 import 'share.dart';
 import 'shelf/my_stories_tab.dart';
 import 'store/access.dart';
+import 'store/my_plan_page.dart';
 import 'store/paywall_page.dart';
 import 'shelf/story_shelf.dart';
 import 'story_page.dart';
@@ -430,6 +431,16 @@ class _HomePageState extends State<HomePage> {
     return pool[widget.seedProvider().abs() % pool.length];
   }
 
+  /// La corona de arriba: sin la suscripción, los planes; con ella, «Mi plan».
+  void _openPlan() {
+    if (AccessScope.read(context).premium) {
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => const MyPlanPage()));
+    } else {
+      openPaywall(context);
+    }
+  }
+
   /// Los paquetes (los suyos y los que vienen); al abrir uno, vuelve al inicio con ese paquete.
   void _openPacks() {
     final settings = SettingsScope.maybeOf(context);
@@ -577,7 +588,8 @@ class _HomePageState extends State<HomePage> {
     }
 
     final run = next();
-    Navigator.of(context).push(
+    Navigator.of(context)
+        .push(
       MaterialPageRoute<void>(
         builder: (_) => StoryPage(
           story: run.story,
@@ -603,7 +615,8 @@ class _HomePageState extends State<HomePage> {
           voice: voice,
         ),
       ),
-    ).then((_) {
+    )
+        .then((_) {
       // Al volver del cuento, arriba: ahí está la pregunta de cuánto les gustó y «Oír otra vez».
       if (_homeScroll.hasClients) _homeScroll.jumpTo(0);
     });
@@ -743,6 +756,7 @@ class _HomePageState extends State<HomePage> {
               return Column(
                 children: [
                   _TopBar(
+                    onPlan: _openPlan,
                     onSettings: () => _openSettings(pack.agesWithStories),
                     settings: settings,
                     onSwitchChild: _switchChild,
@@ -875,6 +889,11 @@ class _HomePageState extends State<HomePage> {
                     _refreshPending();
                   },
                 ),
+              ],
+              // Sin la suscripción, la oferta a la vista (justo debajo del saludo, sin entrar en ajustes)
+              if (!AccessScope.of(context).premium) ...[
+                const SizedBox(height: 16),
+                _TrialCard(onTap: () => openPaywall(context)),
               ],
               ListenableBuilder(
                 listenable: widget.shelf,
@@ -1076,10 +1095,6 @@ class _HomePageState extends State<HomePage> {
                       },
                     ),
                   ],
-                  if (!access.premium) ...[
-                    const SizedBox(height: 14),
-                    _TrialCard(onTap: () => openPaywall(context)),
-                  ],
                 ],
               ),
             );
@@ -1113,10 +1128,23 @@ class _HomePageState extends State<HomePage> {
           }
           int rank(CatalogStory s) =>
               (locked(s) ? 2 : 0) + (s.pack.id == pack.id ? 0 : 1);
+          // Primero las enseñanzas con cuentos que ya pueden leer (sin la suscripción, las de los gratis)
+          int open(Moral m) => visible.stories
+              .where((s) => s.moral?.id == m.id && !locked(s))
+              .length;
+          final first = [
+            for (final m in morals.values)
+              if (open(m) > 0) m
+          ];
+          final sorted = [
+            ...first,
+            for (final m in morals.values)
+              if (!first.contains(m)) m
+          ];
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final m in morals.values)
+              for (final m in sorted)
                 ...() {
                   final indexed = [
                     for (final s in visible.stories)
@@ -1165,11 +1193,14 @@ class _HomePageState extends State<HomePage> {
 
 class _TopBar extends StatelessWidget {
   const _TopBar({
+    required this.onPlan,
     required this.onSettings,
     required this.onSwitchChild,
     this.settings,
   });
 
+  /// Suscribirse (sin la suscripción) o ver «Mi plan» (con ella).
+  final VoidCallback onPlan;
   final VoidCallback onSettings;
   final VoidCallback onSwitchChild;
   final AppSettings? settings;
@@ -1177,6 +1208,7 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final premium = AccessScope.of(context).premium;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 6, 8, 6),
       child: Row(
@@ -1201,6 +1233,19 @@ class _TopBar extends StatelessWidget {
                 radius: 15,
               ),
             ),
+          // La corona: sin la suscripción, en dorado y lleva a los planes; con ella, a «Mi plan»
+          IconButton(
+            key: const Key('top-plan'),
+            tooltip: premium ? 'Mi plan' : 'Suscribirme',
+            onPressed: onPlan,
+            style: premium
+                ? null
+                : IconButton.styleFrom(
+                    backgroundColor: Palette.amber,
+                    foregroundColor: const Color(0xFF3A2606)),
+            icon: Icon(Icons.workspace_premium,
+                color: premium ? Palette.amber : null),
+          ),
           IconButton(
             key: const Key('share-app'),
             tooltip: 'Recomendar a un amigo',
@@ -1382,41 +1427,55 @@ class _TrialCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    const ink = Color(0xFF2A1A05);
     return Material(
       key: const Key('trial-card'),
-      color: Palette.cardSoft,
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(24),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: const BoxDecoration(
-                    color: Palette.amber, shape: BoxShape.circle),
-                child: const Icon(Icons.lock_open, color: Color(0xFF3A2606)),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Todos los cuentos, 7 días gratis',
-                        style: text.titleMedium!
-                            .copyWith(fontWeight: FontWeight.w800)),
-                    Text(
-                        'Para el adulto: todos los cuentos y los nuevos que lleguen',
-                        style:
-                            text.bodySmall!.copyWith(color: Palette.mutedText)),
-                  ],
+      clipBehavior: Clip.antiAlias,
+      child: Ink(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFFFD98A), Color(0xFFF5A84B)],
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+            child: Row(
+              children: [
+                const Icon(Icons.workspace_premium, color: ink, size: 40),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Todos los cuentos, 7 días gratis',
+                          style: text.titleMedium!.copyWith(
+                              fontWeight: FontWeight.w800, color: ink)),
+                      Text(
+                          'Con precio de lanzamiento. Cancelas cuando quieras.',
+                          style: text.bodySmall!
+                              .copyWith(color: ink.withValues(alpha: 0.8))),
+                    ],
+                  ),
                 ),
-              ),
-              const Icon(Icons.chevron_right, color: Palette.amber),
-            ],
+                const SizedBox(width: 8),
+                FilledButton(
+                  key: const Key('trial-card-try'),
+                  onPressed: onTap,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: ink,
+                    foregroundColor: Palette.cream,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  child: const Text('Probar'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

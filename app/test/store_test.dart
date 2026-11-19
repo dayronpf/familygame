@@ -4,6 +4,7 @@ import 'package:caldero_app/src/feedback/feedback_service.dart';
 import 'package:caldero_app/src/feedback/feedback_store.dart';
 import 'package:caldero_app/src/shelf/story_shelf.dart';
 import 'package:caldero_app/src/store/access.dart';
+import 'package:caldero_app/src/store/my_plan_page.dart';
 import 'package:caldero_app/src/store/paywall_page.dart';
 import 'package:caldero_app/src/store/purchases.dart';
 import 'package:flutter/material.dart';
@@ -207,6 +208,24 @@ void main() {
     }
 
     testWidgets(
+        'la suscripción está a la vista: tarjeta dorada arriba, corona y «Mi plan» aparte en Ajustes',
+        (tester) async {
+      await openApp(tester);
+      expect(find.byKey(const Key('trial-card')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('top-plan')));
+      await tester.pumpAndSettle();
+      expect(find.byType(PaywallPage), findsOneWidget);
+      await tester.tap(find.byKey(const Key('paywall-close')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('open-settings')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('settings-my-plan')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('settings-my-plan')));
+      await tester.pumpAndSettle();
+      expect(find.byType(MyPlanPage), findsOneWidget);
+    });
+
+    testWidgets(
         '«Contar un cuento» cuenta uno de los gratis y no ofrece otro de pago',
         (tester) async {
       final (shelf, access) = await openApp(tester);
@@ -334,6 +353,51 @@ void main() {
       expect(purchases.bought, isTrue);
       expect(access.premium, isTrue);
       expect(result, isTrue);
+      // En vez de cerrarse en silencio: las gracias y la bienvenida, con la fecha de fin de la prueba
+      expect(find.byKey(const Key('welcome-premium')), findsOneWidget);
+      expect(find.byKey(const Key('welcome-trial-note')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('welcome-start')));
+      await _frames(tester);
+      expect(find.byKey(const Key('welcome-premium')), findsNothing);
+      expect(find.text('abrir'), findsOneWidget);
+    });
+
+    testWidgets(
+        '«Mi plan» dice qué tiene la familia y deja cancelar, restaurar y canjear',
+        (tester) async {
+      tester.view
+        ..physicalSize = const Size(1080, 3400)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final access = AccessService(MemoryShelfStore(), api: _FakeApi());
+      await access.load();
+      final purchases = _FakePurchases(access);
+      await tester.pumpWidget(MaterialApp(
+        builder: (context, child) => AccessScope(
+          access: access,
+          child: PurchasesScope(purchases: purchases, child: child!),
+        ),
+        home: const MyPlanPage(),
+      ));
+      await _frames(tester);
+      expect(find.text('Sin suscripción'), findsOneWidget);
+      expect(find.byKey(const Key('my-plan-subscribe')), findsOneWidget);
+      expect(find.byKey(const Key('settings-manage-plan')), findsNothing);
+
+      await access.verifyPurchase(
+          platform: 'android',
+          productId: subscriptionProductId,
+          purchaseToken: 't');
+      await _frames(tester);
+      expect(find.text('Prueba gratis'), findsOneWidget);
+      expect(find.textContaining('Te avisamos 2 días antes'), findsNothing,
+          reason: 'la prueba de mentira no se renueva sola');
+      expect(find.byKey(const Key('my-plan-subscribe')), findsNothing);
+      expect(find.byKey(const Key('settings-manage-plan')), findsOneWidget);
+      expect(find.byKey(const Key('my-plan-restore')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('my-plan-redeem')));
+      await _frames(tester);
+      expect(purchases.redeemed, isTrue);
     });
 
     testWidgets(

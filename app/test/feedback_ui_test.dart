@@ -431,6 +431,7 @@ void main() {
       await tester.tap(find.byKey(const Key('open-settings')));
       await tester.pumpAndSettle();
       expect(find.text('Ajustes para adultos'), findsOneWidget);
+      await expandPrivacy(tester);
       await tester.scrollUntilVisible(find.text('Qué enviamos'), 300,
           scrollable: find.byType(Scrollable).first);
       expect(find.text('Qué enviamos'), findsOneWidget);
@@ -440,6 +441,8 @@ void main() {
       await tester.scrollUntilVisible(
           find.byKey(const Key('example-tile')), 300,
           scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(find.byKey(const Key('example-tile')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('example-tile')));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
@@ -489,6 +492,7 @@ void main() {
       await openApp(tester, offline);
       await tester.tap(find.byKey(const Key('open-settings')));
       await tester.pumpAndSettle();
+      await expandPrivacy(tester);
       await tester.scrollUntilVisible(
           find.byKey(const Key('feedback-switch')), 300,
           scrollable: find.byType(Scrollable).first);
@@ -518,3 +522,13 @@ final StoryRecipe _recipe = StoryRecipe.fromJson(const {
   'cast': {'hero': 'nilo'},
   'fragments': ['op_1'],
 });
+
+Future<void> expandPrivacy(WidgetTester tester) async {
+  final section = find.byKey(const Key('settings-privacy-section'));
+  await tester.scrollUntilVisible(section, 300,
+      scrollable: find.byType(Scrollable).first);
+  await tester.ensureVisible(section);
+  await tester.pumpAndSettle();
+  await tester.tap(section);
+  await tester.pumpAndSettle();
+}

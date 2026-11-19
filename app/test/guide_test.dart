@@ -107,19 +107,5 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('guide-download')), findsOneWidget);
     });
-
-    testWidgets('Ajustes de adultos también la ofrece', (tester) async {
-      await openApp(tester);
-      await tester.tap(find.byKey(const Key('open-settings')));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-          find.byKey(const Key('settings-guide')), 200,
-          scrollable: find.byType(Scrollable).first);
-      await tester.ensureVisible(find.byKey(const Key('settings-guide')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('settings-guide')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('guide-download')), findsOneWidget);
-    });
   });
 }

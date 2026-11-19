@@ -451,10 +451,6 @@ void main() {
       await tester.tap(find.byKey(const Key('setting-music')));
       await tester.pumpAndSettle();
       expect(settings.music, isFalse);
-      await tester.scrollUntilVisible(
-          find.byKey(const Key('setting-downloads')), 200,
-          scrollable: find.byType(Scrollable).first);
-      expect(find.byKey(const Key('setting-downloads')), findsOneWidget);
     });
 
     testWidgets('la voz se elige con tarjetas y suena su saludo',

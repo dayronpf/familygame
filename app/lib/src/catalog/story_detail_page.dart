@@ -168,7 +168,7 @@ class StoryDetailPage extends StatelessWidget {
                                 .copyWith(fontWeight: FontWeight.w800),
                           ),
                           icon: const Icon(Icons.lock_open),
-                          label: const Text('Desbloquear'),
+                          label: const Text('Desbloquear todos los cuentos'),
                         ),
                       ),
                       const SizedBox(height: 8),

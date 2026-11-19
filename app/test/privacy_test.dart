@@ -113,11 +113,16 @@ void main() {
     }
 
     Future<void> scrollTo(WidgetTester tester, String key) async {
+      // Lo de privacidad va dentro de su sección plegable
+      if (find.byKey(Key(key)).evaluate().isEmpty) {
+        await expandPrivacy(tester);
+      }
       await tester.scrollUntilVisible(
         find.byKey(Key(key)),
         300,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(find.byKey(Key(key)));
       await tester.pumpAndSettle();
     }
 
@@ -211,4 +216,14 @@ void main() {
     );
     expect(jsonEncode(r.toJson()), isNot(contains('Nicolás')));
   });
+}
+
+Future<void> expandPrivacy(WidgetTester tester) async {
+  final section = find.byKey(const Key('settings-privacy-section'));
+  await tester.scrollUntilVisible(section, 300,
+      scrollable: find.byType(Scrollable).first);
+  await tester.ensureVisible(section);
+  await tester.pumpAndSettle();
+  await tester.tap(section);
+  await tester.pumpAndSettle();
 }

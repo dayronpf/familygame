@@ -193,6 +193,8 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(settings.child.asksQuestions, isTrue);
+      await tester.ensureVisible(find.byKey(const Key('setting-questions')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('setting-questions')));
       await tester.pumpAndSettle();
       expect(settings.child.asksQuestions, isFalse);

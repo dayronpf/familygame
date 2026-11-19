@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:caldero_engine/caldero_engine.dart';
 import 'package:flutter/material.dart';
 
-import 'package:url_launcher/url_launcher.dart';
 import 'recordings/family_recordings.dart';
 import 'feedback/feedback_service.dart';
 import 'feedback/rating_event.dart';
@@ -12,10 +11,9 @@ import 'notifications/bedtime_reminder.dart';
 import 'progress/reading_progress.dart';
 import 'shelf/story_shelf.dart';
 import 'store/access.dart';
-import 'store/paywall_page.dart';
+import 'store/my_plan_page.dart';
 import 'ui/children_page.dart';
-import 'guide/holograma_guide.dart';
-import 'share.dart';
+import 'ui/palette.dart';
 import 'ui/voice_picker.dart';
 import 'workshop_page.dart';
 import 'brand.dart';
@@ -220,6 +218,7 @@ class _SettingsPageState extends State<SettingsPage> {
         AgeProfile.byId(child.age) ?? AgeProfile.byId(AgeProfile.defaultId)!;
     final hasStories = widget.agesWithStories.contains(child.age);
     return [
+      const _Section(icon: Icons.family_restroom, title: 'Familia'),
       ListTile(
         key: const Key('setting-children'),
         contentPadding: EdgeInsets.zero,
@@ -240,10 +239,9 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ),
       ),
-      const SizedBox(height: 12),
-      Text(widget.catalogOnly ? 'Cuentos' : 'Cuentos y voz',
-          style: text.titleMedium),
-      const SizedBox(height: 4),
+      _Section(
+          icon: Icons.auto_stories,
+          title: widget.catalogOnly ? 'Cuentos' : 'Cuentos y voz'),
       Text('Los cambios valen desde el siguiente cuento.',
           style: text.bodySmall),
       const SizedBox(height: 12),
@@ -387,7 +385,7 @@ class _SettingsPageState extends State<SettingsPage> {
           onSelectionChanged: (v) => settings.updateChild(speed: v.first),
         ),
       ],
-      const SizedBox(height: 8),
+      const _Section(icon: Icons.music_note, title: 'Sonido'),
       SwitchListTile(
         key: const Key('setting-music'),
         contentPadding: EdgeInsets.zero,
@@ -441,6 +439,7 @@ class _SettingsPageState extends State<SettingsPage> {
         value: settings.effects,
         onChanged: settings.setEffects,
       ),
+      const _Section(icon: Icons.notifications_none, title: 'Recordatorio'),
       SwitchListTile(
         key: const Key('setting-reminder'),
         contentPadding: EdgeInsets.zero,
@@ -461,6 +460,7 @@ class _SettingsPageState extends State<SettingsPage> {
             label: const Text('Cambiar la hora'),
           ),
         ),
+      const _Section(icon: Icons.text_fields, title: 'Lectura y pantalla'),
       SwitchListTile(
         key: const Key('setting-animated-art'),
         contentPadding: EdgeInsets.zero,
@@ -497,6 +497,8 @@ class _SettingsPageState extends State<SettingsPage> {
         value: settings.celebrateAwards,
         onChanged: settings.setCelebrateAwards,
       ),
+      if (FamilyRecordingsScope.maybeOf(context) != null)
+        const _Section(icon: Icons.mic_none, title: 'Grabaciones'),
       if (FamilyRecordingsScope.maybeOf(context) case final rec?)
         ListTile(
           key: const Key('setting-recordings'),
@@ -533,15 +535,6 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: const Text('Borrar todas'),
                 ),
         ),
-      ListTile(
-        key: const Key('setting-downloads'),
-        contentPadding: EdgeInsets.zero,
-        leading: const Icon(Icons.offline_pin_outlined),
-        title: const Text('Descargas'),
-        subtitle: const Text(
-            'Los cuentos gratis vienen en la app. Los demás se descargan la primera vez que se escuchan '
-            'y luego quedan guardados para oírlos sin internet.'),
-      ),
     ];
   }
 
@@ -567,74 +560,6 @@ class _SettingsPageState extends State<SettingsPage> {
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => MyDataPage(load: _myData),
     ));
-  }
-
-  /// Suscripción: en qué estado está, ver los planes (restaurar y canjear código van dentro) y, solo en las
-  /// compilaciones de prueba, el modo desarrollador que abre todo sin pagar.
-  Widget _subscription(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final access = AccessScope.of(context);
-    final e = access.entitlement;
-    String status;
-    if (access.devAvailable && access.devUnlock) {
-      status = 'Modo desarrollador: todo abierto sin pagar.';
-    } else if (e.activeAt(DateTime.now())) {
-      final until = e.expiresAt == null
-          ? ''
-          : ' hasta el ${e.expiresAt!.toLocal().toIso8601String().substring(0, 10)}';
-      status = switch (e.source) {
-        'code' => 'Activa con un código$until.',
-        _ => e.trial ? 'Prueba gratis$until.' : 'Suscripción activa$until.',
-      };
-    } else {
-      status = 'Sin suscripción: ${access.freeStories.length} cuentos gratis.';
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Suscripción', style: text.titleMedium),
-        const SizedBox(height: 4),
-        Text(status, key: const Key('subscription-status')),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          children: [
-            FilledButton.tonalIcon(
-              key: const Key('settings-plans'),
-              onPressed: () =>
-                  Navigator.of(context).push(MaterialPageRoute<bool>(
-                fullscreenDialog: true,
-                builder: (_) => const PaywallPage(),
-              )),
-              icon: const Icon(Icons.workspace_premium),
-              label: Text(access.premium ? 'Planes y códigos' : 'Ver planes'),
-            ),
-            // Cancelar tiene que ser tan fácil como suscribirse: lleva directo a la página de la tienda
-            if (e.source == 'google' || e.source == 'apple')
-              OutlinedButton.icon(
-                key: const Key('settings-manage-plan'),
-                onPressed: () => launchUrl(manageSubscriptionUrl(),
-                    mode: LaunchMode.externalApplication),
-                icon: const Icon(Icons.open_in_new),
-                label: const Text('Cancelar o cambiar mi plan'),
-              ),
-          ],
-        ),
-        if (access.devAvailable) ...[
-          const SizedBox(height: 8),
-          SwitchListTile(
-            key: const Key('dev-unlock'),
-            contentPadding: EdgeInsets.zero,
-            secondary: const Icon(Icons.developer_mode),
-            title: const Text('Modo desarrollador'),
-            subtitle: const Text(
-                'Abre todos los cuentos sin pagar. Solo existe en las versiones de prueba, no en la de la tienda.'),
-            value: access.devUnlock,
-            onChanged: access.setDevUnlock,
-          ),
-        ],
-      ],
-    );
   }
 
   /// Borra todo lo guardado en el teléfono (con confirmación) y vuelve al inicio, donde el asistente de
@@ -686,134 +611,164 @@ class _SettingsPageState extends State<SettingsPage> {
             : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  _subscription(context),
-                  const Divider(height: 32),
-                  ..._storySettings(context),
-                  const Divider(height: 32),
-                  SwitchListTile(
-                    key: const Key('feedback-switch'),
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Ayudar a mejorar los cuentos'),
-                    subtitle: const Text(
-                        'Enviar la valoración (1 a 5) de forma anónima al terminar un cuento.'),
-                    value: enabled,
-                    onChanged: _toggle,
+                  // Las compras van aparte, arriba y con su color: no se mezclan con los ajustes
+                  Text('Mi plan', style: text.titleMedium),
+                  const SizedBox(height: 8),
+                  ListenableBuilder(
+                    listenable: AccessScope.of(context),
+                    builder: (context, _) {
+                      final p = planSummary(AccessScope.read(context));
+                      return PlanStatusCard(
+                        key: const Key('settings-my-plan'),
+                        title: p.title,
+                        detail: p.active
+                            ? p.detail
+                            : 'Toca para ver los planes, restaurar una compra o canjear un código.',
+                        active: p.active,
+                        onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                                builder: (_) => const MyPlanPage())),
+                      );
+                    },
                   ),
-                  if (enabled && _queued > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text('Esperando para enviarse: $_queued',
-                          style: text.bodySmall),
-                    ),
-                  const Divider(height: 32),
-                  Text('Qué enviamos', style: text.titleMedium),
                   const SizedBox(height: 8),
-                  const _Bullets(items: [
-                    'La nota que dieron, de 1 a 5.',
-                    'Si la nota es baja (3 o menos) y quieren contarlo, el motivo: se eligen entre cinco opciones («No tuvo sentido», «Se repitió», «Muy largo o muy corto», «Dio miedo», «No me gustó la enseñanza»). Nunca se envía texto escrito.',
-                    'Qué cuento fue, solo con códigos: la enseñanza, los personajes, las partes que lo formaron y los caminos que eligió el niño. Con eso podemos mejorar las partes que no gustan.',
-                    'El día (sin la hora) y la versión de la app.',
-                  ]),
-                  const SizedBox(height: 16),
-                  Text('Qué NO enviamos', style: text.titleMedium),
-                  const SizedBox(height: 8),
-                  const _Bullets(items: [
-                    'Nombres, edades, fotos, voz ni ubicación.',
-                    'El texto del cuento.',
-                    'Datos del teléfono, cuentas, ni identificadores de publicidad (no hay anuncios).',
-                    'Nada que permita saber quién es su familia.',
-                  ]),
-                  const SizedBox(height: 8),
+                  ..._storySettings(context),
+                  const _Section(
+                      icon: Icons.shield_outlined, title: 'Privacidad y datos'),
                   ExpansionTile(
-                    key: const Key('example-tile'),
+                    key: const Key('settings-privacy-section'),
                     tilePadding: EdgeInsets.zero,
-                    title:
-                        const Text('Ver un ejemplo exacto de lo que se envía'),
+                    childrenPadding: EdgeInsets.zero,
+                    expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                    leading: const Icon(Icons.privacy_tip_outlined),
+                    title: const Text('Valoraciones, privacidad y mis datos'),
+                    subtitle: const Text(
+                        'Qué se envía, la política, ver o borrar lo guardado.'),
                     children: [
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: SelectableText(
-                          const JsonEncoder.withIndent('  ')
-                              .convert(_example.toJson()),
-                          key: const Key('example-json'),
-                          style:
-                              text.bodySmall?.copyWith(fontFamily: 'monospace'),
-                        ),
+                      SwitchListTile(
+                        key: const Key('feedback-switch'),
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Ayudar a mejorar los cuentos'),
+                        subtitle: const Text(
+                            'Enviar la valoración (1 a 5) de forma anónima al terminar un cuento.'),
+                        value: enabled,
+                        onChanged: _toggle,
                       ),
-                      const SizedBox(height: 12),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text('Con una nota baja y motivos elegidos:',
-                            style: text.bodySmall),
+                      if (enabled && _queued > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text('Esperando para enviarse: $_queued',
+                              style: text.bodySmall),
+                        ),
+                      const Divider(height: 32),
+                      Text('Qué enviamos', style: text.titleMedium),
+                      const SizedBox(height: 8),
+                      const _Bullets(items: [
+                        'La nota que dieron, de 1 a 5.',
+                        'Si la nota es baja (3 o menos) y quieren contarlo, el motivo: se eligen entre cinco opciones («No tuvo sentido», «Se repitió», «Muy largo o muy corto», «Dio miedo», «No me gustó la enseñanza»). Nunca se envía texto escrito.',
+                        'Qué cuento fue, solo con códigos: la enseñanza, los personajes, las partes que lo formaron y los caminos que eligió el niño. Con eso podemos mejorar las partes que no gustan.',
+                        'El día (sin la hora) y la versión de la app.',
+                      ]),
+                      const SizedBox(height: 16),
+                      Text('Qué NO enviamos', style: text.titleMedium),
+                      const SizedBox(height: 8),
+                      const _Bullets(items: [
+                        'Nombres, edades, fotos, voz ni ubicación.',
+                        'El texto del cuento.',
+                        'Datos del teléfono, cuentas, ni identificadores de publicidad (no hay anuncios).',
+                        'Nada que permita saber quién es su familia.',
+                      ]),
+                      const SizedBox(height: 8),
+                      ExpansionTile(
+                        key: const Key('example-tile'),
+                        tilePadding: EdgeInsets.zero,
+                        title: const Text(
+                            'Ver un ejemplo exacto de lo que se envía'),
+                        children: [
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerHighest,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: SelectableText(
+                              const JsonEncoder.withIndent('  ')
+                                  .convert(_example.toJson()),
+                              key: const Key('example-json'),
+                              style: text.bodySmall
+                                  ?.copyWith(fontFamily: 'monospace'),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text('Con una nota baja y motivos elegidos:',
+                                style: text.bodySmall),
+                          ),
+                          const SizedBox(height: 8),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerHighest,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: SelectableText(
+                              const JsonEncoder.withIndent('  ')
+                                  .convert(_exampleWithReasons.toJson()),
+                              key: const Key('example-json-reasons'),
+                              style: text.bodySmall
+                                  ?.copyWith(fontFamily: 'monospace'),
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 8),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: SelectableText(
-                          const JsonEncoder.withIndent('  ')
-                              .convert(_exampleWithReasons.toJson()),
-                          key: const Key('example-json-reasons'),
-                          style:
-                              text.bodySmall?.copyWith(fontFamily: 'monospace'),
-                        ),
+                      ListTile(
+                        key: const Key('settings-privacy'),
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.privacy_tip_outlined),
+                        title: const Text('Política de privacidad'),
+                        subtitle: const Text(
+                            'Qué guarda la app, qué envía (solo si lo permiten) y para qué.'),
+                        onTap: () => _openLegal('Política de privacidad',
+                            'assets/legal/politica-de-privacidad.es.md'),
+                      ),
+                      ListTile(
+                        key: const Key('settings-terms'),
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.description_outlined),
+                        title: const Text('Términos de uso'),
+                        onTap: () => _openLegal('Términos de uso',
+                            'assets/legal/terminos-de-uso.es.md'),
+                      ),
+                      ListTile(
+                        key: const Key('settings-my-data'),
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.fact_check_outlined),
+                        title: const Text('Ver mis datos'),
+                        subtitle: const Text(
+                            'Todo lo que la app guarda en este teléfono, tal cual.'),
+                        onTap: _openMyData,
+                      ),
+                      ListTile(
+                        key: const Key('settings-delete-data'),
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.delete_outline,
+                            color: Theme.of(context).colorScheme.error),
+                        title: const Text('Borrar los datos de este teléfono'),
+                        subtitle: const Text(
+                            'Perfiles, cuentos guardados, ajustes y valoraciones pendientes.'),
+                        onTap: _confirmDelete,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  const Divider(height: 32),
-                  Text('Privacidad y datos', style: text.titleMedium),
-                  const SizedBox(height: 4),
-                  ListTile(
-                    key: const Key('settings-privacy'),
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.privacy_tip_outlined),
-                    title: const Text('Política de privacidad'),
-                    subtitle: const Text(
-                        'Qué guarda la app, qué envía (solo si lo permiten) y para qué.'),
-                    onTap: () => _openLegal('Política de privacidad',
-                        'assets/legal/politica-de-privacidad.es.md'),
-                  ),
-                  ListTile(
-                    key: const Key('settings-terms'),
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.description_outlined),
-                    title: const Text('Términos de uso'),
-                    onTap: () => _openLegal('Términos de uso',
-                        'assets/legal/terminos-de-uso.es.md'),
-                  ),
-                  ListTile(
-                    key: const Key('settings-my-data'),
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.fact_check_outlined),
-                    title: const Text('Ver mis datos'),
-                    subtitle: const Text(
-                        'Todo lo que la app guarda en este teléfono, tal cual.'),
-                    onTap: _openMyData,
-                  ),
-                  ListTile(
-                    key: const Key('settings-delete-data'),
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.delete_outline,
-                        color: Theme.of(context).colorScheme.error),
-                    title: const Text('Borrar los datos de este teléfono'),
-                    subtitle: const Text(
-                        'Perfiles, cuentos guardados, ajustes y valoraciones pendientes.'),
-                    onTap: _confirmDelete,
-                  ),
+                  const _Section(icon: Icons.info_outline, title: 'Acerca de'),
                   ListTile(
                     key: const Key('settings-licenses'),
                     contentPadding: EdgeInsets.zero,
@@ -827,30 +782,6 @@ class _SettingsPageState extends State<SettingsPage> {
                       applicationVersion: appVersionLabel,
                       applicationLegalese:
                           'Cuentos, dibujos y música originales del proyecto. Efectos de sonido: grabaciones CC0 de Kenney.nl y de AntumDeluge (OpenGameArt) y sonidos sintetizados por el proyecto (CC0).',
-                    ),
-                  ),
-                  const Divider(height: 32),
-                  ListTile(
-                    key: const Key('settings-share'),
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.ios_share),
-                    title: const Text('Recomendar a un amigo'),
-                    subtitle: const Text(
-                        'Envía el enlace por WhatsApp, mensajes o correo.'),
-                    onTap: () => shareApp(context, gated: false),
-                  ),
-                  ListTile(
-                    key: const Key('settings-guide'),
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.view_in_ar),
-                    title: const Text('Holograma en casa (PDF)'),
-                    subtitle: const Text(
-                        'Instrucciones y plantilla para hacer la pirámide, en tamaño carta.'),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            HologramGuidePage(bundle: widget.bundle),
-                      ),
                     ),
                   ),
                   // Herramienta interna: solo en las compilaciones de prueba (MININOCHES_DEV), nunca en la tienda.
@@ -902,4 +833,28 @@ class _Bullets extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Título de un grupo de ajustes, con su icono (separa visualmente cada bloque).
+class _Section extends StatelessWidget {
+  const _Section({required this.icon, required this.title});
+
+  final IconData icon;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 22, bottom: 6),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: Palette.amber),
+            const SizedBox(width: 8),
+            Text(title,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium!
+                    .copyWith(fontWeight: FontWeight.w800)),
+          ],
+        ),
+      );
 }
