@@ -15,6 +15,7 @@ import 'src/content/remote_content.dart';
 import 'src/feedback/feedback_service.dart';
 import 'src/feedback/feedback_store.dart';
 import 'src/feedback/feedback_transport.dart';
+import 'src/notifications/bedtime_reminder.dart';
 import 'src/progress/reading_progress.dart';
 import 'src/store/access.dart';
 import 'src/store/purchases.dart';
@@ -67,6 +68,13 @@ Future<void> main() async {
     tonightWidget: const HomeTonightWidget(),
     recordedVoice: true,
   ));
+  // El recordatorio de la hora del cuento se vuelve a programar en cada arranque (Android lo borra al reiniciar).
+  final reminder = settings.reminderMinutes;
+  if (reminder != null) {
+    unawaited(LocalBedtimeReminder()
+        .renew(TimeOfDay(hour: reminder ~/ 60, minute: reminder % 60))
+        .catchError((Object _) {}));
+  }
   // Lo nuevo se busca después de arrancar y vale desde el siguiente arranque (no bloquea ni cambia lo que se ve).
   unawaited(remote.update());
 }

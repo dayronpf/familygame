@@ -75,6 +75,25 @@ class LocalBedtimeReminder implements BedtimeReminder {
   Future<bool> schedule(TimeOfDay time) async {
     await _init();
     if (!await _askPermission()) return false;
+    await _program(time);
+    return true;
+  }
+
+  /// Vuelve a programar el aviso diario sin pedir permiso (se llama al abrir la app). Android borra los avisos al
+  /// reiniciar el teléfono y la app no los recupera al encenderlo: Android 15 no deja que un receptor de
+  /// `BOOT_COMPLETED` conviva con el servicio del cuento en primer plano, así que se recuperan aquí.
+  Future<void> renew(TimeOfDay time) async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    await _init();
+    final enabled = await _plugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.areNotificationsEnabled();
+    if (enabled != true) return;
+    await _program(time);
+  }
+
+  Future<void> _program(TimeOfDay time) async {
     await _plugin.cancel(id: _id);
     await _plugin.zonedSchedule(
       id: _id,
@@ -95,7 +114,6 @@ class LocalBedtimeReminder implements BedtimeReminder {
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
     );
-    return true;
   }
 
   @override

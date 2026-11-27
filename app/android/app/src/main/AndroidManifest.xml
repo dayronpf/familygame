@@ -11,8 +11,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
-    <!-- Recordatorio de la hora del cuento: volver a programarlo al reiniciar el teléfono -->
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
         android:label="Mininoches"
         android:name="${applicationName}"
@@ -56,14 +54,9 @@
                 android:resource="@xml/tonight_widget_info"/>
         </receiver>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
-        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED"/>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
-                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
-                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
-            </intent-filter>
-        </receiver>
+        <!-- Sin ScheduledNotificationBootReceiver (BOOT_COMPLETED): Android 15 no deja que un receptor de arranque
+             conviva con StoryAudioService (mediaPlayback) y Google Play lo marca. El recordatorio se vuelve a programar
+             al abrir la app (main.dart). -->
         <service
             android:name=".StoryAudioService"
             android:exported="false"
