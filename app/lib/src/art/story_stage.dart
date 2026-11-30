@@ -148,6 +148,8 @@ class StageSetup {
     this.tint,
     this.focus = false,
     this.ropes = const [],
+    this.still = const {},
+    this.hide = const {},
   });
 
   final String placeId;
@@ -164,6 +166,14 @@ class StageSetup {
   /// Cuerdas entre personajes (la que el ayudante ata a la cintura del héroe).
   final List<Rope> ropes;
 
+  /// Partes animadas del fondo que se quedan quietas porque el texto lo dice (`still`: las aspas `wheel` cuando
+  /// «no hay viento y el molino no gira»).
+  final Set<String> still;
+
+  /// Partes animadas del fondo que no se ven porque el texto lo dice (`hide`: la luz del faro `beam` cuando «la
+  /// lámpara se apagó»).
+  final Set<String> hide;
+
   /// Objetos de la trama (campana, olla, linterna…).
   final List<ActorInstance> props;
 
@@ -178,7 +188,9 @@ class StageSetup {
 /// (`invierno`, `primavera`, `otono`) que eligen la luz del fondo, `stage` (lista de personajes de izquierda a
 /// derecha: `who` = ranura del reparto o `rig` = secundario, con `clip` y `x` opcionales; en packs antiguos,
 /// `actors`), `mood`, `props` (`prop`, `x`, `clip`, `scale`, `lift`, `front`, `emit`), `focus` (primer plano de
-/// un objeto: `prop`, `x`, `lift`, `clip`, `scale`, `fill`) y `light`.
+/// un objeto: `prop`, `x`, `lift`, `clip`, `scale`, `fill`), `light`, `still` (partes del fondo que no se mueven,
+/// p. ej. `["wheel"]`: el molino quieto cuando el cuento dice que no hay viento) y `hide` (partes del fondo que no se
+/// ven, p. ej. `["beam"]`: la luz del faro cuando se apagó).
 StageSetup? stageFor(
   StageArt art,
   Map<String, Entity> cast,
@@ -333,7 +345,19 @@ StageSetup? stageFor(
     props: faced.$2,
     tint: lightTints[directives['light']],
     ropes: ropes,
+    still: sceneParts(directives, 'still'),
+    hide: sceneParts(directives, 'hide'),
   );
+}
+
+/// Partes del fondo que la escena pide quietas (`still`) u ocultas (`hide`).
+Set<String> sceneParts(Map<String, Object?> directives, String key) {
+  final raw = directives[key];
+  return {
+    if (raw is List)
+      for (final e in raw)
+        if (e is String) e,
+  };
 }
 
 /// Los dibujos de perfil (la tortuga, la cabrita, el loro…) miran hacia el personaje más cercano, o hacia el centro
@@ -431,6 +455,8 @@ StageSetup? _focusSetup(
     props: [item, ...extra],
     tint: lightTints[directives['light']],
     focus: true,
+    still: sceneParts(directives, 'still'),
+    hide: sceneParts(directives, 'hide'),
   );
 }
 
@@ -524,6 +550,8 @@ class _StoryStageState extends State<StoryStage> {
                     camera: widget.animate && !setup.focus,
                     vignette: setup.focus,
                     ropes: setup.ropes,
+                    still: setup.still,
+                    hide: setup.hide,
                     blurBackground: setup.focus,
                     clock: widget.clock,
                     view: view,

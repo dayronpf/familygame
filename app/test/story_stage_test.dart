@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:caldero_app/src/art/art_library.dart';
 import 'package:caldero_app/src/art/scene_painter.dart';
@@ -716,6 +717,109 @@ void main() {
       final fear = art.library.rigs['aldo_miedo']!;
       expect(fear.itemUpright, isFalse);
       expect(base.itemUpright, isTrue);
+    });
+  });
+
+  group('lo que se mueve en el fondo obedece al texto', () {
+    // Pinta solo el fondo en el instante [t] y devuelve los píxeles de la zona [r] (coordenadas de la escena).
+    Future<List<int>> pixels(StageSetup setup, double t, Rect r) async {
+      final rec = ui.PictureRecorder();
+      final s = setup.scene.scene;
+      ScenePainter(
+        scene: setup.scene,
+        actors: const [],
+        clock: ValueNotifier<double>(t),
+        still: setup.still,
+        hide: setup.hide,
+      ).paint(Canvas(rec), Size(s.width, s.height));
+      final img =
+          await rec.endRecording().toImage(s.width.toInt(), s.height.toInt());
+      final data = (await img.toByteData())!.buffer.asUint8List();
+      final out = <int>[];
+      for (var y = r.top.toInt(); y < r.bottom.toInt(); y++) {
+        final row = y * s.width.toInt() * 4;
+        out.addAll(
+            data.sublist(row + r.left.toInt() * 4, row + r.right.toInt() * 4));
+      }
+      return out;
+    }
+
+    // Las aspas del molino de la aldea (eje en 520, 250).
+    const mill = Rect.fromLTWH(460, 190, 120, 120);
+    Map<String, Object?> plaza([Map<String, Object?> extra = const {}]) => {
+          'bg': 'plaza',
+          'time': 'dia',
+          'season': 'invierno',
+          'stage': const <Object?>[],
+          ...extra,
+        };
+
+    test('con viento las aspas giran; con `still` se quedan quietas', () async {
+      // La nieve, las nubes y el humo también se mueven: se congelan aquí para mirar solo las aspas.
+      const others = ['flake', 'cloud', 'smk'];
+      final turning = stageFor(art, cast(), plaza({'still': others}))!;
+      expect(await pixels(turning, 0.3, mill),
+          isNot(equals(await pixels(turning, 1.7, mill))),
+          reason: 'sin `still: wheel` el molino gira');
+      final quiet = stageFor(
+          art,
+          cast(),
+          plaza({
+            'still': [...others, 'wheel']
+          }))!;
+      expect(quiet.still, contains('wheel'));
+      expect(await pixels(quiet, 0.3, mill),
+          equals(await pixels(quiet, 1.7, mill)),
+          reason: '«no había viento»: las aspas no se mueven');
+    });
+
+    test('«Sopa para dos»: el molino está quieto hasta que llega el viento',
+        () {
+      final sopa = pack.premises.firstWhere((p) => p.id == 'sopa');
+      for (final b in sopa.beats) {
+        for (final v in b.variants) {
+          final still = stageFor(art, cast(), v.scene)!.still;
+          final windy = b.id == 'viento' || b.id == 'cierre';
+          expect(still.contains('wheel'), !windy,
+              reason:
+                  '${v.id}: ${windy ? 'con viento gira' : 'sin viento, quieto'}');
+        }
+      }
+    });
+
+    test(
+        'toda parte quieta u oculta existe y se mueve en el fondo de su escena',
+        () {
+      Set<String> animated(StageSetup s) {
+        final ids = <String>{};
+        for (final l in s.scene.scene.layers) {
+          for (final c in l.post) {
+            if (c.anims.isNotEmpty) ids.add(c.id);
+          }
+        }
+        return ids;
+      }
+
+      for (final p in pack.premises) {
+        for (final b in p.beats) {
+          for (final v in b.variants) {
+            final parts = [
+              ...((v.scene['still'] as List?) ?? const []),
+              ...((v.scene['hide'] as List?) ?? const []),
+            ];
+            if (parts.isEmpty) continue;
+            final setup = stageFor(art, cast(), v.scene);
+            expect(setup, isNotNull, reason: v.id);
+            final ids = animated(setup!);
+            for (final part in parts) {
+              expect(
+                  ids.any((id) => id == part || id.startsWith('$part')), isTrue,
+                  reason:
+                      '${v.id}: «$part» no se mueve en ${setup.scene.scene.id}');
+            }
+          }
+        }
+      }
     });
   });
 

@@ -21026,6 +21026,9 @@
                     "scale": 1.0,
                     "front": true
                   }
+                ],
+                "still": [
+                  "wheel"
                 ]
               }
             },
@@ -21059,6 +21062,9 @@
                     "scale": 1.0,
                     "front": true
                   }
+                ],
+                "still": [
+                  "wheel"
                 ]
               }
             }
@@ -21093,6 +21099,9 @@
                 "season": "invierno",
                 "offstage": [
                   "rosa"
+                ],
+                "still": [
+                  "wheel"
                 ]
               }
             },
@@ -21119,6 +21128,9 @@
                 "season": "invierno",
                 "offstage": [
                   "rosa"
+                ],
+                "still": [
+                  "wheel"
                 ]
               }
             },
@@ -21145,6 +21157,9 @@
                 "season": "invierno",
                 "offstage": [
                   "rosa"
+                ],
+                "still": [
+                  "wheel"
                 ]
               }
             }
@@ -21182,7 +21197,10 @@
                     "front": true
                   }
                 ],
-                "season": "invierno"
+                "season": "invierno",
+                "still": [
+                  "wheel"
+                ]
               }
             },
             {
@@ -21214,7 +21232,10 @@
                     "front": true
                   }
                 ],
-                "season": "invierno"
+                "season": "invierno",
+                "still": [
+                  "wheel"
+                ]
               }
             },
             {
@@ -21246,7 +21267,10 @@
                     "front": true
                   }
                 ],
-                "season": "invierno"
+                "season": "invierno",
+                "still": [
+                  "wheel"
+                ]
               }
             }
           ]
@@ -21283,7 +21307,10 @@
                     "front": true
                   }
                 ],
-                "season": "invierno"
+                "season": "invierno",
+                "still": [
+                  "wheel"
+                ]
               }
             },
             {
@@ -21315,7 +21342,10 @@
                     "front": true
                   }
                 ],
-                "season": "invierno"
+                "season": "invierno",
+                "still": [
+                  "wheel"
+                ]
               }
             },
             {
@@ -21347,7 +21377,10 @@
                     "front": true
                   }
                 ],
-                "season": "invierno"
+                "season": "invierno",
+                "still": [
+                  "wheel"
+                ]
               }
             }
           ]
@@ -21384,7 +21417,10 @@
                     "front": true
                   }
                 ],
-                "season": "invierno"
+                "season": "invierno",
+                "still": [
+                  "wheel"
+                ]
               }
             },
             {
@@ -21416,7 +21452,10 @@
                     "front": true
                   }
                 ],
-                "season": "invierno"
+                "season": "invierno",
+                "still": [
+                  "wheel"
+                ]
               }
             },
             {
@@ -21448,7 +21487,10 @@
                     "front": true
                   }
                 ],
-                "season": "invierno"
+                "season": "invierno",
+                "still": [
+                  "wheel"
+                ]
               }
             }
           ]
@@ -21485,7 +21527,10 @@
                     "front": true
                   }
                 ],
-                "season": "invierno"
+                "season": "invierno",
+                "still": [
+                  "wheel"
+                ]
               }
             },
             {
@@ -21517,7 +21562,10 @@
                     "front": true
                   }
                 ],
-                "season": "invierno"
+                "season": "invierno",
+                "still": [
+                  "wheel"
+                ]
               }
             },
             {
@@ -21549,7 +21597,10 @@
                     "front": true
                   }
                 ],
-                "season": "invierno"
+                "season": "invierno",
+                "still": [
+                  "wheel"
+                ]
               }
             }
           ]

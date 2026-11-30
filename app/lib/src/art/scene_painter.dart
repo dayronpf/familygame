@@ -179,7 +179,19 @@ class ScenePainter extends CustomPainter {
     this.blurBackground = false,
     this.showBackground = true,
     this.view,
+    this.still = const {},
+    this.hide = const {},
   }) : super(repaint: clock);
+
+  /// Partes animadas del fondo que se dibujan quietas (ids de nodo, p. ej. `wheel`, las aspas del molino).
+  final Set<String> still;
+
+  /// Partes animadas del fondo que no se dibujan (p. ej. `beam`, la luz del faro cuando está apagado).
+  final Set<String> hide;
+
+  /// `wheel` vale para `wheel`; `gull` vale para `gull4_`, `gull8_`… (las partes repetidas llevan número).
+  static bool _matches(Set<String> ids, String id) =>
+      ids.isNotEmpty && ids.any((p) => id == p || id.startsWith(p));
 
   final CompiledScene scene;
   final List<ActorInstance> actors;
@@ -275,7 +287,9 @@ class ScenePainter extends CustomPainter {
           canvas.drawPicture(layer.picture);
         }
         for (final c in layer.node.post) {
-          c.draw(canvas, const {}, t, 1);
+          final id = c.node.id;
+          if (_matches(hide, id)) continue;
+          c.draw(canvas, const {}, _matches(still, id) ? 0 : t, 1);
         }
       }
       if (blurBackground) canvas.restore();
@@ -370,5 +384,7 @@ class ScenePainter extends CustomPainter {
       old.blurBackground != blurBackground ||
       !listEquals(old.ropes, ropes) ||
       !listEquals(old.actors, actors) ||
-      !listEquals(old.props, props);
+      !listEquals(old.props, props) ||
+      !setEquals(old.still, still) ||
+      !setEquals(old.hide, hide);
 }

@@ -5140,6 +5140,9 @@
                 ],
                 "offstage": [
                   "helper"
+                ],
+                "hide": [
+                  "beam"
                 ]
               }
             }
@@ -5176,6 +5179,9 @@
                     "scale": 0.6,
                     "clip": "glow"
                   }
+                ],
+                "hide": [
+                  "beam"
                 ]
               }
             }
@@ -5215,6 +5221,9 @@
                     "lift": 55,
                     "scale": 0.6
                   }
+                ],
+                "hide": [
+                  "beam"
                 ]
               }
             }
@@ -5246,6 +5255,9 @@
                     "lift": 55,
                     "scale": 0.6
                   }
+                ],
+                "hide": [
+                  "beam"
                 ]
               },
               "adds": [
