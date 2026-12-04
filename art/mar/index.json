@@ -53,7 +53,9 @@
   "mar/rigs/galleta_barco.json",
   "mar/rigs/monedas.json",
   "mar/rigs/ancla.json",
-  "mar/rigs/estrella_mar.json"
+  "mar/rigs/estrella_mar.json",
+  "mar/rigs/asiento_cajon.json",
+  "mar/rigs/asiento_roca.json"
  ],
  "scenes": [
   "mar/scenes/arrecife.json",
@@ -123,7 +125,8 @@
     "dia": "playa",
     "atardecer": "playa__atardecer",
     "noche": "playa__noche"
-   }
+   },
+   "seat": "asiento_roca"
   },
   "puerto": {
    "scene": "puerto",
@@ -140,7 +143,8 @@
     "amanecer": "puerto__amanecer",
     "atardecer": "puerto__atardecer",
     "noche": "puerto__noche"
-   }
+   },
+   "seat": "asiento_cajon"
   },
   "cubierta": {
    "scene": "cubierta",
@@ -156,7 +160,8 @@
     "dia": "cubierta",
     "atardecer": "cubierta__atardecer",
     "noche": "cubierta__noche"
-   }
+   },
+   "seat": "asiento_cajon"
   },
   "mar_abierto": {
    "scene": "mar_abierto",
@@ -172,7 +177,8 @@
     "dia": "mar_abierto",
     "atardecer": "mar_abierto__atardecer",
     "noche": "mar_abierto__noche"
-   }
+   },
+   "seat": "asiento_cajon"
   },
   "cofa": {
    "scene": "cofa",
@@ -188,7 +194,8 @@
     "dia": "cofa",
     "atardecer": "cofa__atardecer",
     "noche": "cofa__noche"
-   }
+   },
+   "seat": "asiento_cajon"
   },
   "faro": {
    "scene": "faro",
@@ -204,7 +211,8 @@
     "dia": "faro",
     "atardecer": "faro__atardecer",
     "noche": "faro__noche"
-   }
+   },
+   "seat": "asiento_cajon"
   },
   "laguna": {
    "scene": "laguna",
@@ -219,7 +227,8 @@
    "looks": {
     "dia": "laguna",
     "noche": "laguna__noche"
-   }
+   },
+   "seat": "asiento_roca"
   },
   "selva": {
    "scene": "selva",
@@ -234,7 +243,8 @@
    "looks": {
     "dia": "selva",
     "atardecer": "selva__atardecer"
-   }
+   },
+   "seat": "asiento_roca"
   },
   "arrecife": {
    "scene": "arrecife",
@@ -249,7 +259,8 @@
    "looks": {
     "dia": "arrecife",
     "noche": "arrecife__noche"
-   }
+   },
+   "seat": "asiento_roca"
   },
   "cueva_tesoro": {
    "scene": "cueva_tesoro",
@@ -261,7 +272,8 @@
    ],
    "floor": 410,
    "scale": 0.6,
-   "looks": {}
+   "looks": {},
+   "seat": "asiento_roca"
   },
   "bodega": {
    "scene": "bodega",
@@ -273,7 +285,8 @@
    ],
    "floor": 410,
    "scale": 0.6,
-   "looks": {}
+   "looks": {},
+   "seat": "asiento_cajon"
   },
   "camarote": {
    "scene": "camarote",
@@ -288,7 +301,8 @@
    "looks": {
     "noche": "camarote",
     "dia": "camarote__dia"
-   }
+   },
+   "seat": "asiento_cajon"
   }
  }
 }

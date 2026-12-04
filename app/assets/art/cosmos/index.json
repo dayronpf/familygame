@@ -46,7 +46,9 @@
   "cosmos/rigs/globo_rojo.json",
   "cosmos/rigs/globo_azul_carta.json",
   "cosmos/rigs/globo_grande_estrella.json",
-  "cosmos/rigs/frasco.json"
+  "cosmos/rigs/frasco.json",
+  "cosmos/rigs/asiento_taburete.json",
+  "cosmos/rigs/asiento_roca_luna.json"
  ],
  "scenes": [
   "cosmos/scenes/aldea.json",
@@ -101,7 +103,8 @@
     "dia": "aldea",
     "atardecer": "aldea__atardecer",
     "noche": "aldea__noche"
-   }
+   },
+   "seat": "asiento_taburete"
   },
   "observatorio": {
    "scene": "observatorio",
@@ -116,7 +119,8 @@
    "looks": {
     "noche": "observatorio",
     "atardecer": "observatorio__atardecer"
-   }
+   },
+   "seat": "asiento_taburete"
   },
   "plataforma": {
    "scene": "plataforma",
@@ -132,7 +136,8 @@
     "dia": "plataforma",
     "atardecer": "plataforma__atardecer",
     "noche": "plataforma__noche"
-   }
+   },
+   "seat": "asiento_taburete"
   },
   "cabina": {
    "scene": "cabina",
@@ -144,7 +149,8 @@
    ],
    "floor": 410,
    "scale": 0.6,
-   "looks": {}
+   "looks": {},
+   "seat": "asiento_taburete"
   },
   "luna": {
    "scene": "luna",
@@ -156,7 +162,8 @@
    ],
    "floor": 410,
    "scale": 0.6,
-   "looks": {}
+   "looks": {},
+   "seat": "asiento_roca_luna"
   },
   "planeta_cristal": {
    "scene": "planeta_cristal",
@@ -168,7 +175,8 @@
    ],
    "floor": 410,
    "scale": 0.6,
-   "looks": {}
+   "looks": {},
+   "seat": "asiento_roca_luna"
   },
   "planeta_jardin": {
    "scene": "planeta_jardin",
@@ -183,7 +191,8 @@
    "looks": {
     "dia": "planeta_jardin",
     "noche": "planeta_jardin__noche"
-   }
+   },
+   "seat": "asiento_roca_luna"
   },
   "anillos": {
    "scene": "anillos",
@@ -195,7 +204,8 @@
    ],
    "floor": 410,
    "scale": 0.6,
-   "looks": {}
+   "looks": {},
+   "seat": "asiento_roca_luna"
   },
   "estacion": {
    "scene": "estacion",
@@ -207,7 +217,8 @@
    ],
    "floor": 410,
    "scale": 0.6,
-   "looks": {}
+   "looks": {},
+   "seat": "asiento_taburete"
   },
   "taller": {
    "scene": "taller",
@@ -219,7 +230,8 @@
    ],
    "floor": 410,
    "scale": 0.6,
-   "looks": {}
+   "looks": {},
+   "seat": "asiento_taburete"
   },
   "dormitorio": {
    "scene": "dormitorio",
@@ -234,7 +246,8 @@
    "looks": {
     "noche": "dormitorio",
     "dia": "dormitorio__dia"
-   }
+   },
+   "seat": "asiento_taburete"
   },
   "espacio": {
    "scene": "espacio",
@@ -246,7 +259,8 @@
    ],
    "floor": 410,
    "scale": 0.6,
-   "looks": {}
+   "looks": {},
+   "seat": "asiento_roca_luna"
   }
  }
 }

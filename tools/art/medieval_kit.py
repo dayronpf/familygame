@@ -579,6 +579,8 @@ def main():
     rigs = [build(c) for c in load_cast()]
     import props  # objetos de la trama (campana, linterna, olla…) como rigs de una sola pieza
     rigs += props.build_all()
+    import seats  # banco y tronco para quien se sienta
+    rigs += seats.build("medieval")
     for r in rigs:
         (OUT / "rigs" / f'{r["id"]}.json').write_text(json.dumps(r, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (OUT / "preview" / "sheet.svg").write_text(sheet(rigs), encoding="utf-8")

@@ -248,6 +248,8 @@ def main():
     cast = load_cast()
     import mar_props  # objetos de la trama (mapa, cofre, farol…)
     rigs = [build(c) for c in cast] + [loro(), tortuga()] + mar_props.build_all()
+    import seats  # cajón y roca para quien se sienta
+    rigs += seats.build("mar")
     for r in rigs:
         (OUT / "rigs" / f'{r["id"]}.json').write_text(json.dumps(r, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (OUT / "preview" / "sheet.svg").write_text(sheet(rigs), encoding="utf-8")

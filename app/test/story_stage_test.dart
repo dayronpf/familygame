@@ -720,6 +720,66 @@ void main() {
     });
   });
 
+  group('quien se sienta tiene algo debajo', () {
+    Map<String, Object?> plaza(List<Object?> stage,
+            [Map<String, Object?> extra = const {}]) =>
+        {'bg': 'plaza', 'stage': stage, ...extra};
+
+    test('sentado en la plaza: un banco detrás, a su altura y a su escala', () {
+      final setup = stageFor(
+          art,
+          cast(),
+          plaza([
+            {'who': 'hero', 'clip': 'sit_sad', 'x': 0.3},
+            {'who': 'helper', 'x': 0.7},
+          ]))!;
+      final seats = setup.props
+          .where((p) => p.rig.rig.id.startsWith('asiento_'))
+          .toList();
+      expect(seats, hasLength(1),
+          reason: 'solo el que se sienta lleva asiento');
+      final hero = setup.actors.first;
+      expect(seats.single.rig.rig.id, 'asiento_banco');
+      expect(seats.single.x, hero.x);
+      expect(seats.single.y, hero.y);
+      expect(seats.single.scale, hero.scale);
+      expect(seats.single.front, isFalse,
+          reason: 'el banco va detrás del cuerpo');
+    });
+
+    test('subido a algo (`lift`) o con `seat: false` no se añade asiento', () {
+      final lifted = stageFor(
+          art,
+          cast(),
+          plaza([
+            {'who': 'hero', 'clip': 'sit', 'lift': 30},
+          ]))!;
+      expect(lifted.props.where((p) => p.rig.rig.id.startsWith('asiento_')),
+          isEmpty);
+      final off = stageFor(
+          art,
+          cast(),
+          plaza([
+            {'who': 'hero', 'clip': 'sit'},
+          ], {
+            'seat': false
+          }))!;
+      expect(
+          off.props.where((p) => p.rig.rig.id.startsWith('asiento_')), isEmpty);
+    });
+
+    test('todo lugar de cada pack tiene un asiento dibujado', () async {
+      for (final id in ['medieval', 'mar', 'cosmos']) {
+        final lib = await loadArtLibrary(FileBundle(), pack: id);
+        for (final e in lib.places.entries) {
+          expect(e.value.seat, isNotNull, reason: '$id/${e.key} sin asiento');
+          expect(lib.rigs, contains(e.value.seat),
+              reason: '$id/${e.key}: no existe el dibujo ${e.value.seat}');
+        }
+      }
+    });
+  });
+
   group('lo que se mueve en el fondo obedece al texto', () {
     // Pinta solo el fondo en el instante [t] y devuelve los píxeles de la zona [r] (coordenadas de la escena).
     Future<List<int>> pixels(StageSetup setup, double t, Rect r) async {

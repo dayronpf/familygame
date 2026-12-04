@@ -723,7 +723,8 @@ def main():
     index = json.loads(index_path.read_text(encoding="utf-8"))
     index["scenes"] = ["medieval/scenes/castle_night.json"] + [f"medieval/scenes/{PLACES[p]['scene']}.json" for p in BUILDERS] \
         + [f"medieval/scenes/{sid}.json" for sid in extra]
-    index["places"] = PLACES
+    import seats  # asiento de cada lugar (para quien se sienta)
+    index["places"] = seats.add_seats("medieval", PLACES)
     index_path.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
 
     rigs, clips = castle.load_rigs(), anim.load_clips("humanoid")

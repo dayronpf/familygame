@@ -243,6 +243,7 @@ StageSetup? stageFor(
       if (p is Map && p['near'] != null) '${p['near']}',
   };
   final byKey = <String, ActorInstance>{};
+  final sitting = <ActorInstance>[];
   for (var i = 0; i < n; i++) {
     final (rigId, e, role) = resolved[i];
     final clipName = e.clip ?? clips[role == 'extra' ? 'extra' : role];
@@ -283,9 +284,12 @@ StageSetup? stageFor(
     );
     actors.add(actor);
     byKey[e.who ?? e.rig ?? rigId] = actor;
+    if (sitClips.contains(clipName) && (e.lift ?? 0) == 0) {
+      sitting.add(actor);
+    }
   }
 
-  final props = <ActorInstance>[];
+  final props = <ActorInstance>[...seatsFor(art, place, sitting, directives)];
   final rawProps = directives['props'];
   if (rawProps is List) {
     for (final p in rawProps) {
@@ -348,6 +352,25 @@ StageSetup? stageFor(
     still: sceneParts(directives, 'still'),
     hide: sceneParts(directives, 'hide'),
   );
+}
+
+/// Gestos sentados: quien los hace necesita algo debajo (ver [seatsFor]).
+const Set<String> sitClips = {'sit', 'sit_sad'};
+
+/// Un asiento del lugar (banco en la aldea, tronco en la colina, cajón en el barco…) detrás de cada personaje sentado,
+/// a su misma escala, para que nadie se siente en el aire. No se pone a quien está subido a algo (`lift`: las piedras
+/// del río, los escalones), ni si la escena dice `"seat": false` (se sienta en algo que ya está dibujado).
+List<ActorInstance> seatsFor(StageArt art, PlaceArt place,
+    List<ActorInstance> sitting, Map<String, Object?> directives) {
+  final seat = place.seat == null ? null : art.rigs[place.seat];
+  final still = art.clip('still');
+  if (seat == null || still == null || directives['seat'] == false) {
+    return const [];
+  }
+  return [
+    for (final a in sitting)
+      ActorInstance(rig: seat, clip: still, x: a.x, y: a.y, scale: a.scale),
+  ];
 }
 
 /// Partes del fondo que la escena pide quietas (`still`) u ocultas (`hide`).

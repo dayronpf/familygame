@@ -549,7 +549,8 @@ def main():
     index_path = OUT / "index.json"
     index = json.loads(index_path.read_text(encoding="utf-8"))
     index["scenes"] = sorted(f"mar/scenes/{f.name}" for f in (OUT / "scenes").glob("*.json"))
-    index["places"] = PLACES
+    import seats  # asiento de cada lugar (para quien se sienta)
+    index["places"] = seats.add_seats("mar", PLACES)
     index_path.write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     rigs = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in (OUT / "rigs").glob("*.json")}
     clips = anim.load_clips("humanoid")

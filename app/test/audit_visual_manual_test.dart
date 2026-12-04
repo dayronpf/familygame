@@ -33,7 +33,6 @@ void main() {
 
   testWidgets('auditoría visual de todos los cuentos', (tester) async {
     await tester.runAsync(() async {
-      final art = StageArt(await loadArtLibrary(FileBundle()));
       Directory(out!).createSync(recursive: true);
       final jsonl = StringBuffer();
       final html = StringBuffer()
@@ -52,6 +51,8 @@ void main() {
               as Map<String, Object?>,
         );
         final engine = StoryEngine(pack);
+        // Cada pack con su arte (el mar y el cosmos tienen sus propios lugares y personajes)
+        final art = StageArt(await loadArtLibrary(FileBundle(), pack: packId));
         for (final premise in pack.premises) {
           if (premises.isNotEmpty && !premises.contains(premise.id)) continue;
           final dir = '$packId/${premise.id}';

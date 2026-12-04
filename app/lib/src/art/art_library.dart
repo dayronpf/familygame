@@ -14,6 +14,7 @@ class PlaceArt {
     required this.floor,
     required this.scale,
     this.looks = const {},
+    this.seat,
   });
 
   factory PlaceArt.fromJson(Map<String, Object?> j) {
@@ -29,6 +30,7 @@ class PlaceArt {
             in ((j['looks'] as Map<String, Object?>?) ?? const {}).entries)
           e.key: e.value! as String,
       },
+      seat: j['seat'] as String?,
     );
   }
 
@@ -44,6 +46,9 @@ class PlaceArt {
   /// Escenas de este lugar a cada hora (`dia`, `amanecer`, `atardecer`, `noche`) y, si la hay, estación:
   /// `<hora>` o `<hora>__<estación>` (`invierno`, `primavera`, `otono`) → id de escena.
   final Map<String, String> looks;
+
+  /// Dibujo del asiento que se pone debajo de quien se sienta en este lugar (banco, tronco, cajón, roca…), o `null`.
+  final String? seat;
 
   /// Id de la escena para [time] y [season]. Si no existe esa combinación se prueba solo la hora y,
   /// por último, la escena base del lugar.

@@ -175,6 +175,8 @@ def main():
         rigs += cosmos_props.build_all()
     except ImportError:
         pass
+    import seats  # taburete y roca de luna para quien se sienta
+    rigs += seats.build("cosmos")
     for r in rigs:
         (OUT / "rigs" / f'{r["id"]}.json').write_text(json.dumps(r, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (OUT / "preview" / "sheet.svg").write_text(sheet(rigs), encoding="utf-8")

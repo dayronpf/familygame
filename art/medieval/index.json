@@ -99,7 +99,9 @@
   "medieval/rigs/sombra_cabra.json",
   "medieval/rigs/mesa_sola.json",
   "medieval/rigs/cesta_panecillos.json",
-  "medieval/rigs/trozos_de_pan_dos.json"
+  "medieval/rigs/trozos_de_pan_dos.json",
+  "medieval/rigs/asiento_banco.json",
+  "medieval/rigs/asiento_tronco.json"
  ],
  "scenes": [
   "medieval/scenes/castle_night.json",
@@ -198,7 +200,8 @@
     "noche": "castle_night",
     "dia": "castle_night__dia",
     "atardecer": "castle_night__atardecer"
-   }
+   },
+   "seat": "asiento_banco"
   },
   "bosque": {
    "scene": "bosque",
@@ -214,7 +217,8 @@
     "dia": "bosque__dia",
     "atardecer": "bosque__atardecer",
     "noche": "bosque__noche"
-   }
+   },
+   "seat": "asiento_tronco"
   },
   "cueva": {
    "scene": "cueva",
@@ -225,7 +229,8 @@
     480
    ],
    "floor": 410,
-   "scale": 0.6
+   "scale": 0.6,
+   "seat": "asiento_tronco"
   },
   "rio": {
    "scene": "rio",
@@ -241,7 +246,8 @@
     "dia": "rio__dia",
     "atardecer": "rio__atardecer",
     "noche": "rio__noche"
-   }
+   },
+   "seat": "asiento_tronco"
   },
   "vado": {
    "scene": "vado",
@@ -257,7 +263,8 @@
     "dia": "vado__dia",
     "atardecer": "vado__atardecer",
     "noche": "vado__noche"
-   }
+   },
+   "seat": "asiento_tronco"
   },
   "aldea": {
    "scene": "aldea",
@@ -286,7 +293,8 @@
     "noche__invierno": "aldea__noche__invierno",
     "noche__primavera": "aldea__noche__primavera",
     "noche__otono": "aldea__noche__otono"
-   }
+   },
+   "seat": "asiento_banco"
   },
   "casa": {
    "scene": "casa",
@@ -301,7 +309,8 @@
    "looks": {
     "noche": "casa",
     "noche__invierno": "casa"
-   }
+   },
+   "seat": "asiento_banco"
   },
   "cuarto": {
    "scene": "cuarto",
@@ -320,7 +329,8 @@
     "dia__primavera": "cuarto__dia__primavera",
     "noche__invierno": "cuarto__noche__invierno",
     "noche__primavera": "cuarto__noche__primavera"
-   }
+   },
+   "seat": "asiento_banco"
   },
   "campanario": {
    "scene": "campanario",
@@ -336,7 +346,8 @@
     "noche": "campanario",
     "dia": "campanario__dia",
     "atardecer": "campanario__atardecer"
-   }
+   },
+   "seat": "asiento_banco"
   },
   "colina": {
    "scene": "colina",
@@ -352,7 +363,8 @@
     "dia": "colina__dia",
     "atardecer": "colina__atardecer",
     "noche": "colina__noche"
-   }
+   },
+   "seat": "asiento_tronco"
   },
   "huerto": {
    "scene": "huerto",
@@ -368,7 +380,8 @@
     "dia": "huerto__dia",
     "atardecer": "huerto__atardecer",
     "noche": "huerto__noche"
-   }
+   },
+   "seat": "asiento_banco"
   },
   "lago": {
    "scene": "lago",
@@ -384,7 +397,8 @@
     "dia": "lago__dia",
     "atardecer": "lago__atardecer",
     "noche": "lago__noche"
-   }
+   },
+   "seat": "asiento_tronco"
   }
  }
 }
