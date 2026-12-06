@@ -166,9 +166,39 @@ Son tres lugares distintos, para que nadie se confunda:
   - **Comentario.**
 
 ## Preguntas abiertas (para decidir más adelante)
-- ¿Habrá algo que haga terminar el Battle Royale (por ejemplo, una zona que se va cerrando)? *Por ahora sin respuesta.*
-- ¿Dónde aparece el cartel de una partida nueva: en el lobby, como aviso para todos los jugadores conectados, o solo para los que pueden entrar por su nivel?
-- El nivel 20 mínimo, ¿es para **crear** un clan, para **unirse** a uno, o para las dos cosas? ¿Cuánto cuesta crearlo?
-- ¿Cada robot del garaje tiene su propio nivel, o solo hay nivel de jugador? (Por lo dicho, parece que el nivel es del jugador.)
-- ¿Qué tipo de misiones secundarias habrá? (Ejemplos: eliminar a 3 rivales, ganar sin perder el brazo, volar X segundos...)
-- ¿El núcleo se puede mejorar para que aguante más?
+
+### Pendientes de rondas anteriores
+1. El nivel 20 mínimo de los clanes, ¿es para **crear** un clan, para **unirse** a uno, o para las dos cosas? ¿Cuánto cuesta crearlo?
+2. ¿Dónde aparece el cartel de una partida nueva (en el lobby, como aviso para todos los conectados...)? ¿Lo ve todo el mundo o solo quien tiene el nivel para entrar?
+3. ¿El nivel es solo del jugador, o cada robot del garaje tiene el suyo? (Por lo dicho, parece que es del jugador.)
+4. ¿Habrá algo que obligue a terminar el Battle Royale, como una zona que se va cerrando? *Por ahora sin respuesta.* Si no hay nada, dos robots escondidos podrían alargar la partida sin fin.
+
+### Construcción del robot
+5. ¿Hay un límite de cajas por robot? ¿El peso hace que el robot vaya más lento?
+6. Si un robot lleva varias armas, ¿cómo se controlan? ¿Una tecla para cada una?
+7. ¿El núcleo se puede mejorar para que aguante más?
+8. ¿Qué piezas te dan al empezar?
+
+### Economía
+9. ¿El mercado es igual para todos o cada jugador ve cosas distintas?
+10. ¿Se pueden vender las piezas que ya no quieres?
+11. ¿Habrá compras con dinero real? Conviene decidirlo pronto, sobre todo si el juego es para todas las edades.
+
+### Partidas
+12. ¿Cuántos jugadores entran en una partida? ¿Cambia según el tamaño del mapa?
+13. En la pelea por clanes, ¿cuántos jugadores por clan? ¿Siempre dos clanes, o pueden ser más?
+14. ¿Se puede jugar en equipo con amigos sin estar en un clan?
+15. ¿Habrá objetos en el mapa que se puedan recoger durante la partida, como reparaciones, munición o combustible?
+16. ¿Qué tipo de misiones secundarias habrá? (Ejemplos: eliminar a 3 rivales, ganar sin perder ningún brazo, volar X segundos...)
+
+### Mundo y jugador
+17. En el lobby, ¿el jugador camina con un avatar o va con su robot?
+18. ¿La casa está en el lobby? ¿Otros jugadores pueden visitarla?
+19. ¿Habrá un tutorial o un modo para practicar solo, contra robots controlados por la máquina?
+20. ¿El juego tiene historia o mundo propio? ¿Tiene ya nombre?
+
+### Seguridad
+21. Como el juego es para todas las edades, ¿el chat de texto tendrá filtro de palabras o una opción para desactivarlo?
+
+### Técnico (para más adelante)
+22. ¿Qué motor de juego se va a usar (Unity, Godot, Unreal...)?
