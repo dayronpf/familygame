@@ -6,6 +6,19 @@
 - Juego en el que construyes robots juntando cajas y otras piezas, y luego peleas contra otros jugadores.
 - **Tú controlas el robot** directamente durante la pelea.
 
+## Partes del robot (las ideas de ahora mismo)
+- **Cajas:** son la base. Sobre ellas se ponen las demás piezas. Si se te acaban todas, pierdes.
+- **Cabina:** es el punto desde donde la cámara ve el mundo.
+- Además van las demás piezas (motores, ruedas, armas, turbinas...; ver la lista de abajo).
+
+## Cámara
+- Se puede jugar en **tercera persona** o en **primera persona** (desde la cabina).
+- Se cambia entre las dos con un botón del teclado o del mando.
+
+## Estilo gráfico
+- **Animado**, para que sea apto para todo el mundo.
+- Estilo **de bloques/cúbico**, más o menos parecido a Minecraft, pero con **colores más brillantes** para que atraiga más a la gente.
+
 ## Construcción del robot
 - El robot se arma con **cajas**, pero no todas las cajas son iguales: cada una es un tipo de pieza.
 - Tipos de piezas que se han mencionado:
@@ -38,6 +51,10 @@
 - Desde el lobby ves varias opciones/mundos y puedes:
   - **Crear una partida**, o
   - **Buscar una partida** ya creada.
+
+## Anunciar partidas
+- Para que entre mucha gente: cuando alguien crea una partida, aparece un **cartel** con el nombre de quien la hizo, invitando a los demás a unirse.
+- Así todo el mundo se entera de que hay una partida nueva y puede entrar.
 
 ## Crear una partida (editor de partida)
 - Antes de crear la partida puedes personalizarla:
@@ -92,5 +109,8 @@
 - ¿Cómo se gana experiencia exactamente? ¿Por eliminar rivales, por quitar cajas, por sobrevivir, por ganar?
 - ¿Hay una caja principal (como un "corazón" del robot) que, si se rompe, te elimina directamente? ¿O hay que romper todas las cajas?
 - ¿Las cajas rotas se recuperan gratis al terminar la partida o hay que pagar la reparación en el taller?
+- ¿La cabina se puede romper? Si te la rompen, ¿pierdes, o solo pasas a la cámara en tercera persona?
+- ¿Se puede tener más de una cabina?
+- ¿Dónde aparece el cartel de una partida nueva: en el lobby, como aviso para todos los jugadores conectados, o solo para los que pueden entrar por su nivel?
 - ¿Cuánto dura el cooldown del modo todos contra todos?
 - En la pelea por clanes, ¿cómo se gana? ¿Último clan en pie, por puntos, por tiempo?
