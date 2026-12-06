@@ -75,7 +75,7 @@
 
 ## Crear una partida (editor de partida)
 - Antes de crear la partida puedes personalizarla:
-  - **Nivel requerido** para entrar.
+  - **Rango de nivel** para entrar (mínimo y máximo).
   - **Tamaño del mundo:** pequeño, mediano o grande.
   - **Modo de juego.**
 
@@ -86,11 +86,21 @@
    - **Gana el último que quede vivo.**
 2. **Pelea por clanes**
    - Los clanes se enfrentan entre sí.
+   - **Gana el último clan que quede en pie.**
 3. **Todos contra todos (sin final)**
    - Es una partida que nunca termina y que nadie gana.
    - La gente entra a pelear y **ganar experiencia** sin tener que esperar a que acabe una partida.
    - Si te destruyen, hay un **tiempo de espera (cooldown)** antes de poder volver a entrar.
-- Los jugadores también podrán **construir sus propios mapas**.
+- Los jugadores también podrán **construir sus propios mapas** (idea del principio; ver preguntas abiertas).
+
+## Mapas
+- El mapa se **genera proceduralmente**: todo al azar, al estilo de Minecraft.
+- **El mapa no se puede romper ni modificar:** no se destruye terreno ni se construyen estructuras. Se queda tal como se generó.
+- El terreno influye en la estrategia (hay que pensar dónde conviene pelear y dónde no):
+  - **Árboles:** dificultan moverse.
+  - **Hierba:** te hace ir más lento.
+  - **Agua:** te frena si tu robot no está adaptado al agua.
+- Por eso tiene sentido hacer robots más aerodinámicos o con menos resistencia al agua, para avanzar más rápido.
 
 ## Vida y daño
 - **Cada caja del robot tiene su propia vida.**
@@ -100,9 +110,10 @@
 
 ## Partidas equilibradas por nivel
 - Problema: un jugador nuevo (nivel 1) sería destruido enseguida por los que llevan más tiempo.
-- Solución: hay **partidas para gente nueva**, y los jugadores con nivel alto no pueden entrar.
-  - Ejemplo: en una partida con límite de nivel 20, nadie de nivel superior a 20 puede entrar.
+- Solución: cada partida tiene un **rango de nivel** (mínimo y máximo), por ejemplo **del 15 al 20**.
+  - Así hay partidas para gente nueva donde los de nivel alto no pueden entrar.
 - El juego decide si puedes entrar mirando el nivel guardado en tu perfil.
+- **Si subes por encima del máximo durante la partida** (por ejemplo, llegas a nivel 21 en una partida de 15 a 20), **te quedas** hasta que la partida termine. Lo que ya no puedes es volver a entrar en partidas de ese rango.
 
 ## Clanes
 - Los jugadores pueden **crear un clan** y otros pueden unirse a él.
@@ -119,10 +130,11 @@
 - ¿Solo se gana dinero al subir de nivel, o también al ganar partidas, eliminar rivales, etc.?
 - ¿El taller y el mercado son lo mismo o son lugares distintos? (¿El taller solo repara y el mercado vende?)
 - ¿El robot se daña o se pierde al ser destruido? ¿Repararlo cuesta dinero?
-- ¿Cómo encajan los mapas que construyen los jugadores con los mapas generados al azar? ¿Son modos distintos?
+- Al principio se dijo que los jugadores podrían **construir sus propios mapas**, pero ahora el mapa es procedural y no se puede modificar. ¿Se descarta la idea de construir mapas, o habrá un editor aparte para diseñar mapas antes de la partida?
+- En el modo todos contra todos (que no termina), ¿qué pasa si alguien supera el nivel máximo? ¿Lo sacan, o se queda hasta que salga?
+- ¿Hay algo que haga que el Battle Royale termine a tiempo (por ejemplo, una zona que se va cerrando) o puede durar lo que sea?
 - ¿Habrá chat de voz o de texto además de los mensajes rápidos?
 - ¿Qué nivel y cuánto dinero hacen falta para crear un clan? ¿Qué ventajas da estar en un clan?
-- El límite de nivel de una partida lo pone quien la crea. Pero ¿es un nivel **mínimo** (para que no entren novatos), un nivel **máximo** (para que no entren los avanzados, como el ejemplo del nivel 20) o se pueden poner los dos?
 - ¿Cómo se gana experiencia exactamente? ¿Por eliminar rivales, por quitar cajas, por sobrevivir, por ganar?
 - ¿Hay una caja principal (como un "corazón" del robot) que, si se rompe, te elimina directamente? ¿O hay que romper todas las cajas?
 - ¿Las cajas rotas se recuperan gratis al terminar la partida o hay que pagar la reparación en el taller?
@@ -134,4 +146,3 @@
 - ¿El tanque de vuelo se puede mejorar para volar más tiempo (tanques más grandes, recarga más rápida)?
 - ¿Qué pasa cuando se acaba el tanque en pleno vuelo: el robot cae, o planea si tiene planeadores?
 - ¿Cuánto dura el cooldown del modo todos contra todos?
-- En la pelea por clanes, ¿cómo se gana? ¿Último clan en pie, por puntos, por tiempo?
