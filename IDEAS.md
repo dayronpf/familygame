@@ -39,11 +39,30 @@
   - **Crear una partida**, o
   - **Buscar una partida** ya creada.
 
-## Modo de juego: Battle Royale
-- El mapa se genera **al azar** en cada partida.
-- Cada jugador aparece en un lugar distinto del mapa.
-- **Gana el último que quede vivo.**
+## Crear una partida (editor de partida)
+- Antes de crear la partida puedes personalizarla:
+  - **Nivel requerido** para entrar.
+  - **Tamaño del mundo:** pequeño, mediano o grande.
+  - **Modo de juego.**
+
+## Modos de juego
+1. **Battle Royale**
+   - El mapa se genera **al azar** en cada partida.
+   - Cada jugador aparece en un lugar distinto del mapa.
+   - **Gana el último que quede vivo.**
+2. **Pelea por clanes**
+   - Los clanes se enfrentan entre sí.
+3. **Todos contra todos (sin final)**
+   - Es una partida que nunca termina y que nadie gana.
+   - La gente entra a pelear y **ganar experiencia** sin tener que esperar a que acabe una partida.
+   - Si te destruyen, hay un **tiempo de espera (cooldown)** antes de poder volver a entrar.
 - Los jugadores también podrán **construir sus propios mapas**.
+
+## Vida y daño
+- **Cada caja del robot tiene su propia vida.**
+- Si te rompen una caja, se cae todo lo que dependía de ella.
+  - Ejemplo: una caja unida a una articulación del brazo. Si la rompen, el brazo se cae y ya no puedes usarlo. Si tenías un arma en ese brazo, también la pierdes.
+- **Si pierdes todas las cajas, pierdes** y vuelves al lobby.
 
 ## Partidas equilibradas por nivel
 - Problema: un jugador nuevo (nivel 1) sería destruido enseguida por los que llevan más tiempo.
@@ -68,5 +87,10 @@
 - ¿El robot se daña o se pierde al ser destruido? ¿Repararlo cuesta dinero?
 - ¿Cómo encajan los mapas que construyen los jugadores con los mapas generados al azar? ¿Son modos distintos?
 - ¿Habrá chat de voz o de texto además de los mensajes rápidos?
-- ¿Qué nivel y cuánto dinero hacen falta para crear un clan? ¿Qué ventajas da estar en un clan? ¿Hay partidas por equipos/clanes, o el Battle Royale es todos contra todos?
-- ¿Quién pone el límite de nivel de una partida: el que la crea o el juego? ¿Qué tramos de nivel habrá?
+- ¿Qué nivel y cuánto dinero hacen falta para crear un clan? ¿Qué ventajas da estar en un clan?
+- El límite de nivel de una partida lo pone quien la crea. Pero ¿es un nivel **mínimo** (para que no entren novatos), un nivel **máximo** (para que no entren los avanzados, como el ejemplo del nivel 20) o se pueden poner los dos?
+- ¿Cómo se gana experiencia exactamente? ¿Por eliminar rivales, por quitar cajas, por sobrevivir, por ganar?
+- ¿Hay una caja principal (como un "corazón" del robot) que, si se rompe, te elimina directamente? ¿O hay que romper todas las cajas?
+- ¿Las cajas rotas se recuperan gratis al terminar la partida o hay que pagar la reparación en el taller?
+- ¿Cuánto dura el cooldown del modo todos contra todos?
+- En la pelea por clanes, ¿cómo se gana? ¿Último clan en pie, por puntos, por tiempo?
