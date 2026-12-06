@@ -31,6 +31,23 @@
 - **El diseño importa:** cada diseño tiene ventajas y defectos. Por ejemplo, uno es menos aerodinámico pero puede volar.
 - **Forma libre:** no tiene que ser un robot con forma humana. Puedes convertirlo en un carro, un avión o lo que quieras, según tu forma de jugar, siempre que respete la estética del juego.
 
+## Armas
+- Armas principales previstas por ahora:
+  - **Espada**
+  - **Pistola**
+  - **Escopeta**
+  - **Lanza**
+- (También se había mencionado el **cañón**.)
+
+## Dónde se pelea: tierra, aire y agua
+- Se puede pelear **en tierra**, **en el aire** (si el robot tiene turbinas) y **bajo el agua**.
+- **Equilibrio tierra-aire:** los robots no pueden volar para siempre.
+  - Tienen un **tanque de combustible/energía** que se gasta mientras vuelan.
+  - El tanque se **rellena poco a poco cuando no están volando**.
+- **Bajo el agua:**
+  - **Todos los robots pueden sumergirse.**
+  - Puedes convertir tu robot en un **submarino**: si está adaptado para el agua, **se mueve más rápido** allí que los demás.
+
 ## Jugador, nivel y dinero
 - El jugador se crea un **usuario/avatar** y empieza con un robot.
 - Al empezar te dan **piezas iniciales**, para que nadie se quede atascado al principio.
@@ -112,5 +129,9 @@
 - ¿La cabina se puede romper? Si te la rompen, ¿pierdes, o solo pasas a la cámara en tercera persona?
 - ¿Se puede tener más de una cabina?
 - ¿Dónde aparece el cartel de una partida nueva: en el lobby, como aviso para todos los jugadores conectados, o solo para los que pueden entrar por su nivel?
+- ¿Qué piezas hacen que un robot esté "adaptado para el agua" (hélices, aletas...)?
+- ¿Las armas funcionan igual bajo el agua? (Por ejemplo, ¿las pistolas disparan peor?)
+- ¿El tanque de vuelo se puede mejorar para volar más tiempo (tanques más grandes, recarga más rápida)?
+- ¿Qué pasa cuando se acaba el tanque en pleno vuelo: el robot cae, o planea si tiene planeadores?
 - ¿Cuánto dura el cooldown del modo todos contra todos?
 - En la pelea por clanes, ¿cómo se gana? ¿Último clan en pie, por puntos, por tiempo?
