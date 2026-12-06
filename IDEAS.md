@@ -15,6 +15,11 @@
 - Se puede jugar en **tercera persona** o en **primera persona** (desde la cabina).
 - Se cambia entre las dos con un botón del teclado o del mando.
 
+## Plataformas
+- **Plataforma principal: computadora (PC).** La experiencia estándar está pensada para PC, porque tiene más capacidad.
+- **Consolas (PlayStation y otras):** también se contemplan.
+- **Teléfono:** de momento se descarta, por la cantidad de combinaciones de piezas (gasto de batería y de memoria RAM).
+
 ## Estilo gráfico
 - **Animado**, para que sea apto para todo el mundo.
 - Estilo **de bloques/cúbico**, más o menos parecido a Minecraft, pero con **colores más brillantes** para que atraiga más a la gente.
@@ -145,4 +150,5 @@
 - ¿Las armas funcionan igual bajo el agua? (Por ejemplo, ¿las pistolas disparan peor?)
 - ¿El tanque de vuelo se puede mejorar para volar más tiempo (tanques más grandes, recarga más rápida)?
 - ¿Qué pasa cuando se acaba el tanque en pleno vuelo: el robot cae, o planea si tiene planeadores?
+- ¿Las consolas se hacen desde el principio o después de la versión de PC? ¿Podrán jugar juntos los de PC y los de consola?
 - ¿Cuánto dura el cooldown del modo todos contra todos?
